@@ -37,7 +37,7 @@ export function WalletCard({ balance, heldCoins, transactions, locale = "th" }: 
     return prefix + (entry.itemTitle ?? t.wallet.campusItem);
   }
 
-  return <section aria-labelledby="wallet-heading" className="panel">
+  return <section id="wallet" aria-labelledby="wallet-heading" className="panel scroll-mt-20">
     <div className="p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="wallet-heading" className="flex items-center gap-2">

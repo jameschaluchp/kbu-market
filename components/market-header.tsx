@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CirclePlus, Search, Shield, Sprout, Wallet } from "lucide-react";
+import { CirclePlus, Search, Shield, Sprout, UserRound, Wallet } from "lucide-react";
 import { categories, coins } from "@/lib/catalog";
 import { browseLink, readBrowseFilters } from "@/lib/browse";
 import { Button } from "@/components/ui/button";
@@ -41,11 +41,22 @@ export function MarketHeader({ balance, isAdmin = false }: { balance: number | n
         {balance === null ? (
           <Link href="/signup" className="hover:underline">{t.nav.signIn}</Link>
         ) : (
-          <Link href="/profile" className="inline-flex items-center gap-1 hover:underline">
-            <Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-            <span className="sm:hidden">{t.nav.profile}</span>
-            <span className="hidden tabular-nums sm:inline">{coins(balance)} {t.nav.coins}</span>
-          </Link>
+          <>
+            <Link
+              href="/profile#wallet"
+              aria-label={`${coins(balance)} ${t.nav.coins}`}
+              title={`${coins(balance)} ${t.nav.coins}`}
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-0.5 font-semibold tabular-nums hover:bg-border/60 sm:px-2.5 sm:py-1"
+            >
+              <Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
+              <span>{coins(balance)}</span>
+              <span className="hidden font-normal sm:inline">{t.nav.coins}</span>
+            </Link>
+            <Link href="/profile" className="hidden items-center gap-1 whitespace-nowrap hover:underline sm:inline-flex">
+              <UserRound size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+              {t.nav.profile}
+            </Link>
+          </>
         )}
       </nav>
       <form action="/" role="search" aria-label={t.nav.search} className="col-span-2 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,7.25rem)_2.75rem] overflow-hidden rounded-md border border-foreground sm:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_6rem] lg:order-2 lg:col-span-1">
