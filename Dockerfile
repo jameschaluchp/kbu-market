@@ -5,8 +5,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 FROM base AS deps
 COPY package*.json ./
-COPY prisma ./prisma
-RUN npm ci
+COPY prisma/schema.prisma ./prisma/schema.prisma
+RUN --mount=type=cache,id=kbu-market-npm,target=/root/.npm \
+    --mount=type=cache,id=kbu-market-prisma,target=/root/.cache/prisma \
+    npm ci --prefer-offline --no-audit --maxsockets=5 --fetch-retries=4 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=12000
 
 FROM deps AS build
 COPY . .

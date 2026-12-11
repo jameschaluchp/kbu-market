@@ -42,7 +42,7 @@ async function seed() {
     }
     if (force) {
       await tx.item.updateMany({
-        where: { isDemo: true, status: "LIVE", bids: { every: { id: { startsWith: "seed-bid-" } } } },
+        where: { id: { startsWith: "demo-item-" }, isDemo: true, status: "LIVE", bids: { every: { id: { startsWith: "seed-bid-" } } } },
         data: { status: "ENDED", settledAt: new Date(now) },
       });
     }
@@ -50,14 +50,28 @@ async function seed() {
       const [title, description, category, condition, saleType, art, startPrice, minutes, sellerIndex] = fixture;
       const seller = people[sellerIndex];
       const id = "demo-item-" + now.toString(36) + "-" + (index + 1);
-      const openingBid = index === 2 || index === 4 || index === 12;
+      const bidder = people[(sellerIndex + 1) % people.length];
+      const openingBidRequested = index === 2 || index === 4 || index === 12;
+      const [wallet] = openingBidRequested ? await tx.$queryRaw`
+        SELECT u."walletBalance" - COALESCE(SUM(leading.amount), 0) AS available
+        FROM "User" u
+        LEFT JOIN (
+          SELECT DISTINCT ON (b."itemId") b.amount, b."bidderId"
+          FROM "Bid" b JOIN "Item" i ON i.id = b."itemId"
+          WHERE i.status = 'LIVE'
+          ORDER BY b."itemId", b.amount DESC
+        ) leading ON leading."bidderId" = u.id
+        WHERE u.id = ${bidder.id}
+        GROUP BY u.id
+      ` : [];
+      const openingBid = wallet && Number(wallet.available) >= startPrice;
       await tx.item.create({ data: {
         id, title, description, category, condition, saleType, startPrice,
         photoUrl: "/demo/" + art + ".svg", sellerId: seller.id, campus: seller.campus,
         minStep: saleType === "AUCTION" ? 10 : 5,
         endsAt: minutes ? new Date(now + minutes * 60_000) : null, isDemo: true,
         ...(openingBid && { bids: { create: {
-          id: "seed-bid-" + id, amount: startPrice, bidderId: people[(sellerIndex + 1) % people.length].id,
+          id: "seed-bid-" + id, amount: startPrice, bidderId: bidder.id,
         } } }),
       } });
     }
