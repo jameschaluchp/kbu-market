@@ -42,6 +42,7 @@ export interface ProfileWin {
   campus: Campus;
   finalPrice: number;
   dropOffPoint: string | null;
+  dropOffTime: string | null;
   sellerName: string;
   sellerLineId: string | null;
 }
@@ -291,7 +292,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                         <span className="inline-flex items-center gap-1">
                           <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
                           {item.dropOffPoint
-                            ? `${t.campuses[item.campus]} · ${item.dropOffPoint}`
+                            ? `${t.campuses[item.campus]} · ${item.dropOffPoint}${item.dropOffTime ? ` · ${item.dropOffTime}` : ""}`
                             : `${t.campuses[item.campus]} · ${t.profile.chooseDropOffInListing}`}
                         </span>
                       </div>

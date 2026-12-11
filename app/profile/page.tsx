@@ -113,6 +113,7 @@ export default async function Profile() {
     campus: item.campus,
     finalPrice: item.finalPrice ?? 0,
     dropOffPoint: item.dropOffPoint,
+    dropOffTime: item.dropOffTime,
     sellerName: item.seller.name,
     sellerLineId: item.seller.lineId,
   }));

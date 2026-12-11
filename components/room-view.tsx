@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Bell, Clock, Gavel, Gift, MapPin, ShoppingCart, X, Zap } from "lucide-react";
+import { BadgeCheck, Bell, Clock, Gavel, Gift, MapPin, MessageCircle, Send, ShoppingCart, X, Zap } from "lucide-react";
 import { CategoryIcon, ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { DemoBanner } from "@/components/demo-banner";
 import { useLanguage } from "@/components/language-provider";
@@ -18,6 +18,7 @@ import { remaining, useTime } from "./countdown";
 import { ItemGallery } from "./item-gallery";
 
 const date = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Bangkok" });
+const chatTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" });
 
 export function RoomView({
   initialRoom,
@@ -33,6 +34,12 @@ export function RoomView({
   const [outbid, setOutbid] = useState(false);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
+  const [pickupPoint, setPickupPoint] = useState(initialRoom.dropOffPoint ?? "");
+  const [pickupTime, setPickupTime] = useState(initialRoom.dropOffTime ?? "");
+  const [chatDraft, setChatDraft] = useState("");
+  const [chatPending, setChatPending] = useState(false);
+  const [chatError, setChatError] = useState("");
+  const chatEndRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const latest = useRef(initialRoom);
   const requestNumber = useRef(0);
@@ -71,14 +78,24 @@ export function RoomView({
     const becameVisible = () => { if (!document.hidden) void refresh(); };
     document.addEventListener("visibilitychange", becameVisible);
     const useStream = !location.hostname.endsWith(".trycloudflare.com") && typeof EventSource !== "undefined";
-    const stream = useStream && room.status === "LIVE" ? new EventSource(endpoint + "/events") : null;
+    const shouldStream = room.status === "LIVE" || !!room.partner;
+    const stream = useStream && shouldStream ? new EventSource(endpoint + "/events") : null;
     stream?.addEventListener("listing", refresh);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", becameVisible);
       stream?.close();
     };
-  }, [endpoint, refresh, room.status]);
+  }, [endpoint, refresh, room.partner, room.status]);
+
+  useEffect(() => {
+    if (room.dropOffPoint) setPickupPoint(room.dropOffPoint);
+    if (room.dropOffTime !== null) setPickupTime(room.dropOffTime);
+  }, [room.dropOffPoint, room.dropOffTime]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [room.messages.length]);
 
   useEffect(() => {
     if (ended && room.status === "LIVE") void refresh();
@@ -90,7 +107,7 @@ export function RoomView({
     return () => window.clearTimeout(timer);
   }, [outbid]);
 
-  async function submit(path: string, body: Offer | { point: string }) {
+  async function submit(path: string, body: Offer | { point: string; time?: string }) {
     setPending(true);
     setNotice(undefined);
     try {
@@ -109,6 +126,32 @@ export function RoomView({
       setNotice({ text: "Connection interrupted. Check the current listing state before trying again.", error: true });
     } finally {
       setPending(false);
+    }
+  }
+
+  async function sendChat(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = chatDraft.trim();
+    if (!text || chatPending) return;
+    setChatPending(true);
+    setChatError("");
+    try {
+      const response = await fetch(endpoint + "/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body: text }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setChatError(result.error ?? "Could not send message.");
+        return;
+      }
+      setChatDraft("");
+      await refresh();
+    } catch {
+      setChatError("Connection interrupted. Try sending again.");
+    } finally {
+      setChatPending(false);
     }
   }
 
@@ -252,25 +295,141 @@ export function RoomView({
         {room.status === "RESERVED" ? t.room.winnerReserved(room.winnerName) : auction ? t.room.winnerWon(room.winnerName) : t.room.winnerBought(room.winnerName)}
       </p>
         : <p className="text-sm text-muted-foreground">{t.room.noWinningBid}</p>}
-      {room.partner && <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-md border border-border bg-muted p-3">
-          <p className="text-xs text-muted-foreground">{t.room.partnerLineId(room.partner.name)}</p>
-          <p className="break-all font-semibold">{room.partner.lineId || t.room.lineIdNotProvided}</p>
+      {room.partner && <div className="grid gap-5 lg:grid-cols-2">
+        <div className="space-y-3">
+          <div className="rounded-md border border-border bg-muted p-3">
+            <p className="text-xs text-muted-foreground">{t.room.partnerLineId(room.partner.name)}</p>
+            <p className="break-all font-semibold">{room.partner.lineId || t.room.lineIdNotProvided}</p>
+          </div>
+
+          {room.dropOffPoint && (
+            <div className="rounded-md border border-primary/25 bg-primary/5 p-3 text-sm">
+              <p className="text-xs font-semibold text-primary">{t.room.agreedMeetup}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium text-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={15} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+                  {t.campuses[room.campus]} · {room.dropOffPoint}
+                </span>
+                {room.dropOffTime && (
+                  <span className="inline-flex items-center gap-1 text-muted-foreground">
+                    <Clock size={15} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+                    {room.dropOffTime}
+                  </span>
+                )}
+              </p>
+            </div>
+          )}
+
+          <form
+            className="space-y-3"
+            onSubmit={event => {
+              event.preventDefault();
+              void submit("/drop-off", { point: pickupPoint, time: pickupTime });
+            }}
+          >
+            <label>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+                {t.room.dropOffAt(t.campuses[room.campus])}
+              </span>
+              <select
+                name="point"
+                value={pickupPoint}
+                onChange={event => setPickupPoint(event.target.value)}
+                required
+              >
+                <option value="" disabled>{t.room.chooseDropOff}</option>
+                {dropOffPoints[room.campus].map(point => <option key={point} value={point}>{point}</option>)}
+              </select>
+            </label>
+
+            <div className="space-y-1.5">
+              <label>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+                  {t.room.dropOffTimeLabel}
+                </span>
+                <input
+                  name="time"
+                  value={pickupTime}
+                  onChange={event => setPickupTime(event.target.value)}
+                  maxLength={60}
+                  placeholder={t.room.dropOffTimePlaceholder}
+                />
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {t.room.timePresets.map(preset => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setPickupTime(preset)}
+                    className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-border/60"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Button type="submit" variant="outline" disabled={pending}>{t.room.saveDropOff}</Button>
+          </form>
+          {notice && <Notice {...notice} />}
         </div>
-        <form className="space-y-2" onSubmit={event => {
-          event.preventDefault();
-          void submit("/drop-off", { point: String(new FormData(event.currentTarget).get("point")) });
-        }}>
-          <label><span className="inline-flex items-center gap-1.5"><MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> {t.room.dropOffAt(t.campuses[room.campus])}</span>
-            <select name="point" key={room.dropOffPoint} defaultValue={room.dropOffPoint ?? ""} required>
-              <option value="" disabled>{t.room.chooseDropOff}</option>
-              {dropOffPoints[room.campus].map(point => <option key={point}>{point}</option>)}
-            </select>
-          </label>
-          <Button type="submit" variant="outline" disabled={pending}>{t.room.saveDropOff}</Button>
-        </form>
+
+        <div className="flex flex-col rounded-md border border-border bg-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+              <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+              {t.room.tradeChatTitle}
+            </h3>
+            <span className="text-xs text-muted-foreground">{t.room.tradeChatPrivate}</span>
+          </div>
+
+          <div className="max-h-64 min-h-40 flex-1 space-y-2 overflow-y-auto p-3">
+            {room.messages.length ? (
+              room.messages.map(msg => (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${msg.yours ? "items-end" : "items-start"}`}
+                >
+                  <div
+                    className={`max-w-[85%] rounded-lg border px-3 py-2 text-sm break-words ${
+                      msg.yours
+                        ? "border-primary/25 bg-primary/10 text-foreground"
+                        : "border-border bg-muted text-foreground"
+                    }`}
+                  >
+                    <p className="whitespace-pre-wrap">{msg.body}</p>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {msg.yours ? `${msg.senderName}${t.room.youSuffix}` : msg.senderName} · {chatTime.format(new Date(msg.createdAt))}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <p className="py-8 text-center text-xs text-muted-foreground">{t.room.tradeChatEmpty}</p>
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          <form onSubmit={sendChat} className="flex items-center gap-2 border-t border-border p-2.5">
+            <input
+              type="text"
+              value={chatDraft}
+              onChange={event => setChatDraft(event.target.value)}
+              maxLength={500}
+              placeholder={t.room.tradeChatPlaceholder}
+              aria-label={t.room.tradeChatPlaceholder}
+              className="min-h-10 min-w-0 flex-1 text-sm"
+            />
+            <Button type="submit" disabled={chatPending || !chatDraft.trim()} className="min-h-10 shrink-0 px-3">
+              <Send size={16} strokeWidth={ICON_STROKE} aria-hidden />
+              <span>{t.room.sendMessage}</span>
+            </Button>
+          </form>
+          {chatError && <p role="alert" className="px-3 pb-2 text-xs text-destructive">{chatError}</p>}
+        </div>
       </div>}
-      {room.partner && notice && <Notice {...notice} />}
     </section>}
 
     <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

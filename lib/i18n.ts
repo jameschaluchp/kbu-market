@@ -106,7 +106,16 @@ export interface Messages {
     lineIdNotProvided: string;
     dropOffAt: (campus: string) => string;
     chooseDropOff: string;
+    dropOffTimeLabel: string;
+    dropOffTimePlaceholder: string;
+    timePresets: string[];
     saveDropOff: string;
+    agreedMeetup: string;
+    tradeChatTitle: string;
+    tradeChatPrivate: string;
+    tradeChatEmpty: string;
+    tradeChatPlaceholder: string;
+    sendMessage: string;
     description: string;
     itemSpecifics: string;
     saleTypeLabel: string;
@@ -391,7 +400,16 @@ export const messages: Record<Locale, Messages> = {
       lineIdNotProvided: "ไม่ได้ระบุ",
       dropOffAt: campus => `จุดนัดรับที่วิทยาเขต${campus}`,
       chooseDropOff: "เลือกจุดนัดรับส่วนกลาง",
-      saveDropOff: "บันทึกจุดนัดรับ",
+      dropOffTimeLabel: "เวลานัดรับ",
+      dropOffTimePlaceholder: "เช่น วันนี้ 16:30 หลังเลิกเรียน",
+      timePresets: ["วันนี้ 12:00 (พักเที่ยง)", "วันนี้ 16:30 (เลิกเรียน)", "พรุ่งนี้ 12:00"],
+      saveDropOff: "บันทึกจุดนัดและเวลา",
+      agreedMeetup: "นัดรับที่ตกลงไว้",
+      tradeChatTitle: "แชทผู้ซื้อ-ผู้ขาย",
+      tradeChatPrivate: "เห็นเฉพาะผู้ซื้อและผู้ขาย",
+      tradeChatEmpty: "ส่งข้อความเพื่อนัดเวลาและสถานที่รับของได้เลย",
+      tradeChatPlaceholder: "พิมพ์ข้อความถึงคู่ค้า…",
+      sendMessage: "ส่ง",
       description: "รายละเอียดสินค้า",
       itemSpecifics: "ข้อมูลเพิ่มเติม",
       saleTypeLabel: "รูปแบบการขาย",
@@ -681,7 +699,16 @@ export const messages: Record<Locale, Messages> = {
       lineIdNotProvided: "Not provided",
       dropOffAt: campus => `Drop-off at ${campus}`,
       chooseDropOff: "Choose a public meeting point",
-      saveDropOff: "Save drop-off point",
+      dropOffTimeLabel: "Pickup time",
+      dropOffTimePlaceholder: "e.g. Today 16:30 after class",
+      timePresets: ["Today 12:00 (Lunch)", "Today 16:30 (After class)", "Tomorrow 12:00"],
+      saveDropOff: "Save drop-off & time",
+      agreedMeetup: "Agreed meetup",
+      tradeChatTitle: "Trade chat",
+      tradeChatPrivate: "Private to buyer & seller",
+      tradeChatEmpty: "Send a message to coordinate pickup time and spot.",
+      tradeChatPlaceholder: "Message your trade partner…",
+      sendMessage: "Send",
       description: "Description",
       itemSpecifics: "Item specifics",
       saleTypeLabel: "Sale type",

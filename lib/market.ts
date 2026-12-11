@@ -157,7 +157,7 @@ export async function makeOffer(itemId: string, viewer: User, offer: Offer) {
   });
 }
 
-export async function chooseDropOff(itemId: string, viewerId: string, point: unknown) {
+export async function chooseDropOff(itemId: string, viewerId: string, point: unknown, time?: unknown) {
   return marketTransaction(async tx => {
     const item = await tx.item.findUnique({ where: { id: itemId } });
     if (!item?.winnerId || (viewerId !== item.sellerId && viewerId !== item.winnerId)) {
@@ -166,7 +166,34 @@ export async function chooseDropOff(itemId: string, viewerId: string, point: unk
     if (typeof point !== "string" || !dropOffPoints[item.campus].includes(point)) {
       throw new MarketError("Choose a drop-off point on the listing’s campus.", 400);
     }
-    await tx.item.update({ where: { id: itemId }, data: { dropOffPoint: point } });
+    let dropOffTime: string | null = null;
+    if (typeof time === "string") {
+      const trimmed = time.trim();
+      if (trimmed.length > 60) throw new MarketError("Enter a pickup time up to 60 characters.", 400);
+      dropOffTime = trimmed || null;
+    }
+    await tx.item.update({ where: { id: itemId }, data: { dropOffPoint: point, dropOffTime } });
     return { message: "Drop-off saved." };
+  });
+}
+
+export async function sendTradeMessage(itemId: string, viewerId: string, body: unknown) {
+  return marketTransaction(async tx => {
+    const item = await tx.item.findUnique({
+      where: { id: itemId },
+      select: { id: true, sellerId: true, winnerId: true },
+    });
+    if (!item?.winnerId || (viewerId !== item.sellerId && viewerId !== item.winnerId)) {
+      throw new MarketError("Only the seller and buyer can chat about this trade.", 403);
+    }
+    const text = typeof body === "string" ? body.trim() : "";
+    if (!text || text.length > 500) {
+      throw new MarketError("Enter a message between 1 and 500 characters.", 400);
+    }
+    const created = await tx.message.create({
+      data: { itemId, senderId: viewerId, body: text },
+      select: { id: true },
+    });
+    return { id: created.id, message: "Message sent." };
   });
 }
