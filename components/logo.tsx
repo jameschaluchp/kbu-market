@@ -60,7 +60,7 @@ export function KbuLogo({
           <span className="text-primary">KBU</span> Market
         </span>
         {showTagline && (
-          <span className="mt-0.5 text-xs font-medium leading-normal text-muted-foreground">
+          <span className="mt-0.5 text-[11px] font-medium text-muted-foreground">
             Campus Marketplace
           </span>
         )}

@@ -128,7 +128,7 @@ export function AuthForms({
               placeholder="u670000000000@ms.kbu.ac.th"
             />
             {parsed.domain === "student" && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
                 <Badge className="gap-1">
                   <BadgeCheck size={14} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
                   {isTh ? "นักศึกษา" : "Student"}
@@ -139,7 +139,7 @@ export function AuthForms({
               </span>
             )}
             {parsed.domain === "professor" && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
                 <Badge className="gap-1">
                   <UserCheck size={14} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
                   {isTh ? "อาจารย์" : "Professor"}

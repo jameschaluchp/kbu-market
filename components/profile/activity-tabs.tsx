@@ -110,19 +110,19 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                 onClick={() => setActive(key)}
                 onKeyDown={event => handleKeyDown(event, index)}
                 className={cn(
-                  "flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-center text-xs font-semibold leading-tight transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-sm sm:leading-normal",
+                  "flex min-h-11 flex-col items-center justify-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-sm",
                   selected
                     ? "border-b-2 border-primary bg-card text-foreground"
                     : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
                 )}
               >
-                <span className="flex max-w-full min-w-0 items-center justify-center gap-1">
-                  <Icon size={16} strokeWidth={ICON_STROKE} aria-hidden className={"shrink-0 " + (selected ? "text-primary" : "text-muted-foreground")} />
-                  <span className="min-w-0 truncate">{label}</span>
+                <span className="flex items-center gap-1">
+                  <Icon size={16} strokeWidth={ICON_STROKE} aria-hidden className={selected ? "text-primary" : "text-muted-foreground"} />
+                  <span className="truncate">{label}</span>
                 </span>
                 <span
                   className={cn(
-                    "inline-flex min-w-5 items-center justify-center rounded-sm px-1.5 py-0.5 text-xs leading-none font-semibold tabular-nums",
+                    "inline-flex min-w-5 items-center justify-center rounded-sm px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums",
                     selected ? "bg-secondary text-foreground" : "bg-border/70 text-muted-foreground",
                   )}
                 >
