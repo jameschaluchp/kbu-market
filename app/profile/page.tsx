@@ -130,6 +130,8 @@ export default async function Profile() {
       <UserInfoCard
         user={{
           name: viewer.name,
+          email: viewer.email,
+          role: viewer.role,
           studentId: viewer.studentId,
           faculty: viewer.faculty,
           campus: viewer.campus,

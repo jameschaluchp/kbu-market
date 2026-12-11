@@ -55,13 +55,21 @@ enum ReportStatus {
   DISMISSED
 }
 
+enum UserRole {
+  STUDENT
+  PROFESSOR
+}
+
 model User {
   id            String   @id @default(cuid())
   name          String
-  studentId     String   @unique
+  email         String?  @unique
+  passwordHash  String?
+  role          UserRole @default(STUDENT)
+  studentId     String?  @unique
   faculty       String
   campus        Campus
-  lineId        String
+  lineId        String?
   verified      Boolean
   walletBalance Int      @default(2000)
   creditScore   Int      @default(100)

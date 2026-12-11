@@ -4,7 +4,7 @@ import { nextBid, settleExpired } from "./market";
 export async function getRoom(id: string, viewerId?: string) {
   await settleExpired(id);
   const item = await prisma.item.findUnique({ where: { id }, include: {
-    seller: { select: { name: true, faculty: true, verified: true } },
+    seller: { select: { name: true, faculty: true, role: true, verified: true, lineId: true } },
     winner: { select: { name: true } },
     bids: { orderBy: { amount: "desc" }, take: 30, include: { bidder: { select: { name: true, verified: true } } } },
     _count: { select: { bids: true } },
@@ -18,7 +18,15 @@ export async function getRoom(id: string, viewerId?: string) {
   return {
     id: item.id, title: item.title, description: item.description, campus: item.campus, category: item.category,
     condition: item.condition, saleType: item.saleType, status: item.status, photoUrl: item.photoUrl,
-    isDemo: item.isDemo, seller: item.seller, winnerName: item.winner?.name ?? null,
+    isDemo: item.isDemo,
+    seller: {
+      name: item.seller.name,
+      faculty: item.seller.faculty,
+      role: item.seller.role,
+      verified: item.seller.verified,
+      lineId: viewerId ? item.seller.lineId : null,
+    },
+    winnerName: item.winner?.name ?? null,
     endsAt: item.endsAt?.toISOString() ?? null, serverTime: Date.now(),
     price: item.finalPrice ?? item.bids[0]?.amount ?? item.startPrice,
     minimum: nextBid(item, item.bids[0]?.amount ?? null), minStep: item.minStep,

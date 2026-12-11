@@ -42,7 +42,7 @@ export interface ProfileWin {
   finalPrice: number;
   dropOffPoint: string | null;
   sellerName: string;
-  sellerLineId: string;
+  sellerLineId: string | null;
 }
 
 interface ActivityTabsProps {
@@ -310,7 +310,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          {item.sellerName}: <strong className="text-foreground">{item.sellerLineId}</strong>
+                          {item.sellerName}: <strong className="text-foreground">{item.sellerLineId || "LINE ID not set"}</strong>
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />

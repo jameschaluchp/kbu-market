@@ -158,12 +158,18 @@ export function RoomView({
           <p className="text-xs text-muted-foreground">Seller</p>
           <div className="flex flex-wrap items-center gap-2">
             <p className="break-words text-sm font-semibold">{room.seller.name}</p>
+            {room.seller.role === "PROFESSOR" && <Badge>Professor</Badge>}
             {room.seller.verified && <Badge><BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> KBU Verified</Badge>}
           </div>
           <p className="inline-flex flex-wrap items-center gap-1 break-words text-sm text-muted-foreground">
             <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
             {campuses[room.campus]} · {room.seller.faculty}
           </p>
+          {room.signedIn && room.seller.lineId && (
+            <p className="text-xs text-muted-foreground">
+              LINE ID: <strong className="break-all font-semibold text-foreground">{room.seller.lineId}</strong>
+            </p>
+          )}
         </section>
         <section aria-label="Price and offers" className="panel row-start-3 space-y-3 p-4">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
@@ -243,7 +249,7 @@ export function RoomView({
       {room.partner && <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-md border border-border bg-muted p-3">
           <p className="text-xs text-muted-foreground">{room.partner.name}’s LINE ID</p>
-          <p className="break-all font-semibold">{room.partner.lineId}</p>
+          <p className="break-all font-semibold">{room.partner.lineId || "Not provided"}</p>
         </div>
         <form className="space-y-2" onSubmit={event => {
           event.preventDefault();
