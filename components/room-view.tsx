@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bell, Clock3, MapPin, ShieldCheck, Trophy, X } from "lucide-react";
@@ -14,7 +14,7 @@ import { ListingPhoto } from "./listing-photo";
 
 const date = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Bangkok" });
 
-export function RoomView({ initialRoom }: { initialRoom: Room }) {
+export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?: ReactNode }) {
   const [room, setRoom] = useState(initialRoom);
   const [outbid, setOutbid] = useState(false);
   const [pending, setPending] = useState(false);
@@ -103,7 +103,10 @@ export function RoomView({ initialRoom }: { initialRoom: Room }) {
   }
 
   return <div className="space-y-5">
-    <Link href="/" className="inline-flex min-h-10 items-center gap-2 text-sm font-extrabold text-primary"><ArrowLeft size={16} aria-hidden /> Browse listings</Link>
+    <div className="flex items-center justify-between gap-3">
+      <Link href="/" className="inline-flex min-h-10 items-center gap-2 text-sm font-extrabold text-primary"><ArrowLeft size={16} aria-hidden /> Browse listings</Link>
+      {sharing}
+    </div>
     <div className="grid items-start gap-5 md:grid-cols-[1.1fr_1fr] lg:gap-8">
       <div className="contents md:block md:space-y-4">
         <div className="panel order-3 aspect-[1.65] overflow-hidden bg-secondary"><ListingPhoto url={room.photoUrl} eager /></div>
