@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Bell, Clock, Gavel, Gift, MapPin, ShoppingCart, X, Zap } from "lucide-react";
 import { CategoryIcon, ICON_STROKE, SaleTypeIcon } from "@/components/icons";
+import { DemoBanner } from "@/components/demo-banner";
+import { WatchlistButton } from "@/components/watchlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { baht, campuses, categories, conditions, dropOffPoints, LATE_BID_EXTENSION_SECONDS, saleTypes } from "@/lib/catalog";
@@ -114,10 +116,15 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
   ];
 
   return <div className="space-y-4">
-    <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
       <Link href="/" className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground">Browse listings</Link>
-      {sharing}
+      <div className="flex flex-wrap items-center gap-2">
+        <WatchlistButton itemId={room.id} title={room.title} showLabel />
+        {sharing}
+      </div>
     </div>
+
+    {room.isDemo && <DemoBanner />}
 
     <div className="grid items-start gap-x-7 gap-y-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div className="row-start-2 min-w-0 md:col-start-1 md:row-start-1">

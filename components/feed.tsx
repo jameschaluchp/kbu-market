@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Clock, MapPin } from "lucide-react";
 import type { Campus, Category, SaleType } from "@prisma/client";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { WatchlistButton } from "@/components/watchlist-button";
+import { Button } from "@/components/ui/button";
 import { baht, campuses } from "@/lib/catalog";
 import { remaining, useTime } from "./countdown";
 import { ListingPhoto } from "./listing-photo";
@@ -71,9 +72,12 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
   }
 
   return <article className="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] content-start items-start gap-3 py-3 md:grid-cols-1 md:gap-2 md:py-0">
-    <Link href={href} aria-label={"View " + item.title} tabIndex={-1} className="block aspect-square w-full overflow-hidden rounded-md border border-border bg-muted">
-      <ListingPhoto url={item.photoUrl} category={item.category} eager={eager} />
-    </Link>
+    <div className="relative aspect-square w-full overflow-hidden rounded-md border border-border bg-muted">
+      <Link href={href} aria-label={"View " + item.title} tabIndex={-1} className="block size-full">
+        <ListingPhoto url={item.photoUrl} category={item.category} alt={item.title} eager={eager} />
+      </Link>
+      <WatchlistButton itemId={item.id} title={item.title} className="absolute top-1.5 right-1.5" />
+    </div>
     <div className="min-w-0 space-y-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1">
@@ -94,13 +98,12 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
         <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-muted-foreground" />
         <span className="truncate">{campuses[item.campus]} · {item.faculty}</span>
       </p>
-      {item.isDemo && <p className="text-xs text-muted-foreground">Demo data</p>}
-      {flash && !item.own && timeLeft !== null && timeLeft > 0 && (signedIn
-        ? <div className="flex flex-wrap gap-1.5 pt-1">
+      {flash && !item.own && signedIn && timeLeft !== null && timeLeft > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
           <Button disabled={pending} onClick={() => bid(5)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus ฿5 on " + item.title}>+฿5</Button>
           <Button disabled={pending} onClick={() => bid(10)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus ฿10 on " + item.title}>+฿10</Button>
         </div>
-        : <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ variant: "outline", className: "mt-1 min-h-8 px-2 text-xs" })}>Sign in to bid</Link>)}
+      )}
       {notice && <p role="status" className={"text-xs " + (notice.error ? "text-destructive" : "text-foreground")}>{notice.text}</p>}
     </div>
   </article>;

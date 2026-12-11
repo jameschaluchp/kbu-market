@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { ICON_STROKE } from "@/components/icons";
 import { Feed } from "@/components/feed";
 import { BrowseFilterForm } from "@/components/browse-filters";
+import { DemoBanner } from "@/components/demo-banner";
 import { browseLink, readBrowseFilters } from "@/lib/browse";
 import { categories } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
@@ -75,6 +76,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           {label}
         </Link>)}
       </nav>
+      {items.some(item => item.isDemo) && <DemoBanner />}
       {items.length ? <Feed items={items} serverTime={Date.now()} signedIn={!!viewer} />
         : <div className="py-6"><h2>{invalidRange ? "Check the price range" : "No listings match"}</h2><Link href="/" className="mt-2 inline-block text-sm underline">Browse all listings</Link></div>}
     </section>

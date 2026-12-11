@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Books">
-  <rect width="400" height="400" fill="#f1f1f1" />
-  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="21" fill="#707070">Books</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" role="img" aria-label="Books illustration">
+  <rect width="400" height="400" fill="#FAFAFA" />
+  <circle cx="200" cy="186" r="108" fill="#FFF4EE" />
+  <g stroke="#3F3F46" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 246V128C112 120 118 114 126 114H174C188 114 200 124 200 138V252C200 242 188 236 174 236H126C118 236 112 240 112 246Z" fill="#FFFFFF" />
+    <path d="M288 246V128C288 120 282 114 274 114H226C212 114 200 124 200 138V252C200 242 212 236 226 236H274C282 236 288 240 288 246Z" fill="#FFFFFF" />
+    <path d="M134 150H174M134 174H174M134 198H164" stroke="#71717A" stroke-width="3.5" />
+    <path d="M226 150H266M226 174H266M226 198H256" stroke="#71717A" stroke-width="3.5" />
+    <path d="M236 114V146L248 138L260 146V114" fill="#F26522" stroke="#F26522" stroke-width="3" />
+    <path d="M104 264H296" stroke="#D4D4D8" stroke-width="3" />
+  </g>
+  <text x="200" y="330" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#707070">Books</text>
 </svg>

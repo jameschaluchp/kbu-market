@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Campus, Category } from "@prisma/client";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { DemoBanner } from "@/components/demo-banner";
 import { ImpactBreakdown, type CampusStat, type CategoryStat } from "@/components/impact/campus-breakdown";
 import { COMMUNITY_FUND_RATE, IMPACT_FACTORS } from "@/components/impact/factors";
 import { ImpactMetricCards } from "@/components/impact/metric-cards";
@@ -82,11 +82,13 @@ export default async function Impact() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2"><h1>Community impact</h1><Badge>Demo data</Badge></div>
+          <h1>Community impact</h1>
           <p className="text-sm text-muted-foreground">{liveCount} live {liveCount === 1 ? "listing" : "listings"} across Romklao and Pattanakarn</p>
         </div>
         <Link href="/" className={buttonVariants({ variant: "outline" })}>Browse listings</Link>
       </header>
+
+      <DemoBanner message="Illustrative campus reuse estimates and a simulated 10% community fund based on completed demo trades." />
 
       <ImpactMetricCards
         itemsReused={itemsReused}

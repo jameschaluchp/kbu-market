@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Gavel, MapPin, Package, Trophy } from "lucide-react";
 import type { Campus, ItemStatus, SaleType } from "@prisma/client";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
+import { ListingPhoto } from "@/components/listing-photo";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { baht, campuses, saleTypes } from "@/lib/catalog";
@@ -62,12 +63,7 @@ const statusLabels: Record<ItemStatus, string> = {
 function ItemThumb({ photoUrl, title }: { photoUrl: string; title: string }) {
   return (
     <div className="size-14 shrink-0 overflow-hidden rounded-md border border-border bg-secondary">
-      <img
-        src={photoUrl}
-        alt={title}
-        loading="lazy"
-        className="size-full object-cover"
-      />
+      <ListingPhoto url={photoUrl} alt={title} className="size-full" />
     </div>
   );
 }

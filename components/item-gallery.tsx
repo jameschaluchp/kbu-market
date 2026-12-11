@@ -8,8 +8,8 @@ import { Button } from "./ui/button";
 export function ItemGallery({ url, category, title }: { url: string; category: Category; title: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   if (url.startsWith("/demo/")) {
-    return <div className="aspect-[16/10] max-h-[510px] md:aspect-[4/3] overflow-hidden rounded-md border border-border">
-      <ListingPhoto url={url} category={category} />
+    return <div className="aspect-[16/10] max-h-[510px] overflow-hidden rounded-md border border-border bg-[#fafafa] md:aspect-[4/3]">
+      <ListingPhoto url={url} category={category} alt={title} eager />
     </div>;
   }
 
