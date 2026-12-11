@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Campus {
+  ROMKLAO
+  PATTANAKARN
+}
+
+enum Category {
+  BOOKS
+  UNIFORMS
+  CALCULATORS
+  ELECTRONICS
+  DORM_FURNITURE
+  TOOLS_MODEL_MAKING
+  OTHER
+}
+
+enum Condition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+}
+
+enum SaleType {
+  FLASH_AUCTION
+  AUCTION
+  BUY_NOW
+  PASS_IT_ON
+}
+
+enum ItemStatus {
+  LIVE
+  SOLD
+  RESERVED
+  ENDED
+}
+
+enum WalletTransactionType {
+  STARTER
+  PURCHASE
+  SALE
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  studentId     String   @unique
+  faculty       String
+  campus        Campus
+  lineId        String
+  verified      Boolean
+  walletBalance Int      @default(2000)
+  creditScore   Int      @default(100)
+  isDemo        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  sessions          Session[]
+  listings          Item[]              @relation("Seller")
+  wins              Item[]              @relation("Winner")
+  bids              Bid[]
+  walletTransactions WalletTransaction[]
+  reservations      Reservation[]
+  ratingsGiven      Rating[]            @relation("Rater")
+  ratingsReceived   Rating[]            @relation("RatedUser")
+  reports           Report[]
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Item {
+  id           String     @id @default(cuid())
+  title        String
+  description  String
+  category     Category
+  condition    Condition
+  saleType     SaleType
+  photoUrl     String
+  campus       Campus
+  status       ItemStatus @default(LIVE)
+  startPrice   Int
+  minStep      Int        @default(1)
+  finalPrice   Int?
+  endsAt       DateTime?
+  settledAt    DateTime?
+  dropOffPoint String?
+  confirmedAt  DateTime?
+  creditProcessedAt DateTime?
+  isDemo       Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+
+  sellerId     String
+  seller       User       @relation("Seller", fields: [sellerId], references: [id])
+  winnerId     String?
+  winner       User?      @relation("Winner", fields: [winnerId], references: [id])
+  bids         Bid[]
+  reservation  Reservation?
+  transactions WalletTransaction[]
+  ratings      Rating[]
+  reports      Report[]
+
+  @@index([status, endsAt])
+  @@index([sellerId, createdAt])
+  @@index([winnerId, settledAt])
+}
+
+model Bid {
+  id        String   @id @default(cuid())
+  amount    Int
+  createdAt DateTime @default(now())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  bidderId  String
+  bidder    User     @relation(fields: [bidderId], references: [id])
+
+  @@index([itemId, amount(sort: Desc)])
+  @@index([bidderId, createdAt])
+}
+
+model WalletTransaction {
+  id        String                @id @default(cuid())
+  type      WalletTransactionType
+  amount    Int
+  createdAt DateTime              @default(now())
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId    String?
+  item      Item?                 @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, type])
+  @@index([userId, createdAt])
+}
+
+model Reservation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  itemId    String   @unique
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  stars     Int
+  comment   String?
+  createdAt DateTime @default(now())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  raterId   String
+  rater     User     @relation("Rater", fields: [raterId], references: [id])
+  ratedUserId String
+  ratedUser User     @relation("RatedUser", fields: [ratedUserId], references: [id])
+
+  @@unique([itemId, raterId])
+  @@index([ratedUserId])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reason     String
+  details    String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  itemId     String
+  item       Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User         @relation(fields: [reporterId], references: [id])
+
+  @@unique([itemId, reporterId])
+  @@index([status, createdAt])
+}

@@ -1,0 +1,35 @@
+import { prisma } from "./db";
+import { nextBid, settleExpired } from "./market";
+
+export async function getRoom(id: string, viewerId?: string) {
+  await settleExpired(id);
+  const item = await prisma.item.findUnique({ where: { id }, include: {
+    seller: { select: { name: true, faculty: true, verified: true } },
+    winner: { select: { name: true } },
+    bids: { orderBy: { amount: "desc" }, take: 30, include: { bidder: { select: { name: true, verified: true } } } },
+    _count: { select: { bids: true } },
+  } });
+  if (!item) return null;
+  const owner = item.sellerId === viewerId;
+  const winner = !!viewerId && item.winnerId === viewerId;
+  const partner = item.winnerId && (owner || winner)
+    ? await prisma.user.findUnique({ where: { id: owner ? item.winnerId : item.sellerId }, select: { name: true, lineId: true } })
+    : null;
+  return {
+    id: item.id, title: item.title, description: item.description, campus: item.campus, category: item.category,
+    condition: item.condition, saleType: item.saleType, status: item.status, photoUrl: item.photoUrl,
+    isDemo: item.isDemo, seller: item.seller, winnerName: item.winner?.name ?? null,
+    endsAt: item.endsAt?.toISOString() ?? null, serverTime: Date.now(),
+    price: item.finalPrice ?? item.bids[0]?.amount ?? item.startPrice,
+    minimum: nextBid(item, item.bids[0]?.amount ?? null), minStep: item.minStep,
+    owner, winner, signedIn: !!viewerId, leading: !!viewerId && item.bids[0]?.bidderId === viewerId,
+    partner, dropOffPoint: partner ? item.dropOffPoint : null,
+    bids: item.bids.map(bid => ({
+      id: bid.id, amount: bid.amount, name: bid.bidder.name, verified: bid.bidder.verified,
+      yours: bid.bidderId === viewerId, createdAt: bid.createdAt.toISOString(),
+    })),
+    bidCount: item._count.bids,
+  };
+}
+
+export type Room = NonNullable<Awaited<ReturnType<typeof getRoom>>>;

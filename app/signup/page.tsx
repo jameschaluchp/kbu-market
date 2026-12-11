@@ -1,0 +1,48 @@
+import { ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { campuses } from "@/lib/catalog";
+import { prisma } from "@/lib/db";
+import { safeReturn } from "@/lib/session";
+
+const errors: Record<string, string> = {
+  invalid: "Enter a name, faculty, campus, LINE ID and a student ID with 10–13 digits.",
+  duplicate: "That student ID is already registered. Use the browser where you joined.",
+  unavailable: "This demo account is unavailable.",
+};
+
+export default async function Signup({ searchParams }: { searchParams: Promise<{ returnTo?: string; error?: string }> }) {
+  const params = await searchParams;
+  const returnTo = safeReturn(params.returnTo);
+  const demos = process.env.DEMO_LOGIN === "1" ? await prisma.user.findMany({
+    where: { isDemo: true }, select: { id: true, name: true, campus: true }, orderBy: { name: "asc" },
+  }) : [];
+  return <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-[1.5fr_1fr]">
+    <section className="panel space-y-5 p-5 sm:p-7">
+      <div className="space-y-2">
+        <Badge><ShieldCheck size={14} aria-hidden /> KBU Verified</Badge>
+        <h1>Join KBU Market</h1>
+        <p className="text-sm text-muted-foreground">Use your KBU student ID to join. This demo checks the ID format and gives you 2,000 demo KBU Coins.</p>
+      </div>
+      {params.error && errors[params.error] && <p role="alert" className="text-sm font-bold text-destructive">{errors[params.error]}</p>}
+      <form action="/api/session" method="post" className="grid gap-4">
+        <input type="hidden" name="returnTo" value={returnTo} />
+        <label>Name<input name="name" autoComplete="name" required maxLength={60} /></label>
+        <label>Student ID<input name="studentId" required inputMode="numeric" pattern="[0-9]{10,13}" maxLength={13} placeholder="10–13 digits" /></label>
+        <label>Faculty<input name="faculty" autoComplete="organization" required maxLength={70} placeholder="e.g. Engineering" /></label>
+        <label>Campus<select name="campus">{Object.entries(campuses).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+        <label>LINE ID<input name="lineId" required maxLength={40} placeholder="Visible to your trade partner after a sale" /></label>
+        <Button type="submit">Create account</Button>
+      </form>
+    </section>
+    {!!demos.length && <section className="panel h-fit space-y-3 p-5">
+      <Badge>Demo data</Badge><h2>Try a demo account</h2>
+      <p className="text-sm text-muted-foreground">Use two separate browsers to try bidding against each other.</p>
+      {demos.map(demo => <form key={demo.id} method="post" action="/api/session">
+        <input type="hidden" name="returnTo" value={returnTo} />
+        <input type="hidden" name="demoId" value={demo.id} />
+        <Button variant="outline" type="submit" className="w-full justify-between">{demo.name}<span className="text-xs text-muted-foreground">{campuses[demo.campus]}</span></Button>
+      </form>)}
+    </section>}
+  </div>;
+}
