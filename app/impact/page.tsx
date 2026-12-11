@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight, CirclePlus, Sprout } from "lucide-react";
 import type { Campus, Category } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -81,44 +80,12 @@ export default async function Impact() {
 
   return (
     <div className="space-y-6">
-      <header className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary-dark to-primary px-6 py-7 text-primary-foreground sm:px-9 sm:py-9">
-        <div aria-hidden className="pointer-events-none absolute -top-20 -right-24 size-72 rounded-full border-28 border-white/10" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 right-8 size-56 rounded-full bg-white/10" />
-
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-xl space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-accent text-accent-foreground">Demo data</Badge>
-              <Badge className="bg-white/15 text-white">
-                <Sprout size={14} aria-hidden /> {liveCount} live {liveCount === 1 ? "listing" : "listings"} now
-              </Badge>
-            </div>
-            <h1 className="text-3xl sm:text-4xl">Community impact</h1>
-            <p className="text-sm leading-relaxed text-white/85 sm:text-base">
-              Every second-hand textbook, uniform, and dorm item traded at Romklao and Pattanakarn reduces campus waste and grows the student community fund estimate.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              href="/post"
-              className={buttonVariants({
-                className: "bg-accent text-accent-foreground hover:bg-accent/90",
-              })}
-            >
-              <CirclePlus size={16} aria-hidden /> Post an item
-            </Link>
-            <Link
-              href="/"
-              className={buttonVariants({
-                variant: "outline",
-                className: "border-white/25 bg-white/10 text-white hover:bg-white/20",
-              })}
-            >
-              Browse market <ArrowUpRight size={15} aria-hidden />
-            </Link>
-          </div>
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2"><h1>Community impact</h1><Badge>Demo data</Badge></div>
+          <p className="text-sm text-muted-foreground">{liveCount} live {liveCount === 1 ? "listing" : "listings"} across Romklao and Pattanakarn</p>
         </div>
+        <Link href="/" className={buttonVariants({ variant: "outline" })}>Browse listings</Link>
       </header>
 
       <ImpactMetricCards

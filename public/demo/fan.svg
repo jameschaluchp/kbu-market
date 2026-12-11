@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360"><rect width="540" height="360" fill="#f5e1d2"/><circle cx="420" cy="105" r="102" fill="#fff" opacity=".28"/><ellipse cx="270" cy="308" rx="166" ry="13" fill="#57250c" opacity=".10"/><circle cx="270" cy="153" r="100" fill="#ffe7ca" stroke="#903411" stroke-width="10"/><path d="M270 149c-61-56-44-96-13-78 20 12 17 40 13 78m4 2c79-25 99 12 64 29-18 9-36-7-64-29m-6 4c-15 81-57 88-60 51-2-22 26-41 60-51" fill="#cf7545"/><circle cx="270" cy="153" r="15" fill="#903411"/><path d="M270 253v38m-65 10h130" stroke="#903411" stroke-width="12" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Dorm &amp; furniture">
+  <rect width="400" height="400" fill="#f1f1f1" />
+  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="21" fill="#707070">Dorm &amp; furniture</text>
+</svg>
