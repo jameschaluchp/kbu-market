@@ -51,21 +51,21 @@ export function WalletCard({ balance, heldCoins, transactions, locale = "th" }: 
       </p>
       <dl className="my-3 grid grid-cols-2 gap-3 rounded-md border border-border bg-muted p-3 text-sm">
         <div>
-          <dt className="text-xs font-medium text-muted-foreground">{t.wallet.availableToBid}</dt>
+          <dt className="text-muted-foreground">{t.wallet.availableToBid}</dt>
           <dd className="font-semibold tabular-nums">{coins(available)} {t.wallet.coinsUnit}</dd>
         </div>
         <div>
-          <dt className="text-xs font-medium text-muted-foreground">{t.wallet.heldInBids}</dt>
+          <dt className="text-muted-foreground">{t.wallet.heldInBids}</dt>
           <dd className="font-semibold tabular-nums">{coins(heldCoins)} {t.wallet.coinsUnit}</dd>
         </div>
       </dl>
-      <p className="text-sm leading-normal text-muted-foreground">{t.wallet.note}</p>
+      <p className="text-xs text-muted-foreground">{t.wallet.note}</p>
     </div>
 
     <div className="border-t border-border p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{t.wallet.recentTransactions}</h3>
-        <span className="text-xs font-medium text-muted-foreground">{t.wallet.entryCount(transactions.length)}</span>
+        <span className="text-xs text-muted-foreground">{t.wallet.entryCount(transactions.length)}</span>
       </div>
       {transactions.length ? <ul className="mt-2 divide-y divide-border">
         {transactions.map(entry => {
@@ -73,9 +73,9 @@ export function WalletCard({ balance, heldCoins, transactions, locale = "th" }: 
           return <li key={entry.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
             <div className="min-w-0">
               {entry.itemId
-                ? <Link href={`/items/${entry.itemId}`} className="line-clamp-2 break-words text-sm font-semibold leading-tight hover:underline">{label}</Link>
-                : <p className="line-clamp-2 break-words text-sm font-semibold leading-tight">{label}</p>}
-              <p className="text-xs font-medium text-muted-foreground">{dateFormatter.format(new Date(entry.createdAt))}</p>
+                ? <Link href={`/items/${entry.itemId}`} className="block break-words font-medium hover:underline">{label}</Link>
+                : <p className="break-words font-medium">{label}</p>}
+              <p className="text-xs text-muted-foreground">{dateFormatter.format(new Date(entry.createdAt))}</p>
             </div>
             <p className="shrink-0 font-semibold tabular-nums">{entry.amount > 0 ? "+" : "−"}{coins(Math.abs(entry.amount))}</p>
           </li>;

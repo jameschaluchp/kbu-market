@@ -31,7 +31,7 @@ export default async function Signup({
         <div className="space-y-3">
           <KbuLogo size={36} showTagline />
           <h1>{t.auth.accountTitle}</h1>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
               {t.auth.emailHint}
@@ -64,14 +64,14 @@ export default async function Signup({
           </form>
           {!!demos.length && (
             <div className="space-y-2 border-t border-border pt-3">
-              <p className="text-xs font-medium text-muted-foreground">{t.auth.orPreset}</p>
+              <p className="text-xs text-muted-foreground">{t.auth.orPreset}</p>
               {demos.map(demo => (
                 <form key={demo.id} method="post" action="/api/session">
                   <input type="hidden" name="returnTo" value={returnTo} />
                   <input type="hidden" name="demoId" value={demo.id} />
                   <Button variant="outline" type="submit" className="w-full justify-between">
                     <span>{demo.name}</span>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                       <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden />
                       {t.campuses[demo.campus]}
                     </span>

@@ -145,7 +145,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2>{t.profile.myListings}</h2>
-                <p className="text-xs font-medium text-muted-foreground">{t.profile.listingsSubtitle}</p>
+                <p className="text-xs text-muted-foreground">{t.profile.listingsSubtitle}</p>
               </div>
               <Link href="/post" className={buttonVariants({ variant: "secondary" })}>
                 {t.profile.postItem}
@@ -161,19 +161,19 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                       <div className="min-w-0 space-y-0.5">
                         <Link
                           href={`/items/${item.id}`}
-                          className="line-clamp-2 break-words text-sm font-semibold leading-tight text-foreground hover:underline sm:text-base"
+                          className="block truncate text-sm font-semibold text-foreground hover:underline"
                         >
                           {item.title}
                         </Link>
-                        <p className="flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground">
+                        <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                           <SaleTypeIcon saleType={item.saleType} size={16} />
                           {t.saleTypes[item.saleType]} ·{" "}
-                          <span className="font-semibold tabular-nums text-foreground">
+                          <span className="font-medium text-foreground tabular-nums">
                             {item.price === 0 ? t.feed.free : baht(item.price)}
                           </span>
                           {item.bidCount > 0 && ` · ${t.feed.bidCount(item.bidCount)}`}
                         </p>
-                        <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                        <p className="flex items-center gap-1 text-xs text-muted-foreground">
                           <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
                           {t.campuses[item.campus]}
                         </p>
@@ -186,7 +186,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
             ) : (
               <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
                 <p className="text-sm font-medium text-foreground">{t.profile.emptyListingsTitle}</p>
-                <p className="text-sm leading-normal text-muted-foreground">{t.profile.emptyListingsBody}</p>
+                <p className="text-xs text-muted-foreground">{t.profile.emptyListingsBody}</p>
                 <Link href="/post" className={buttonVariants()}>
                   {t.profile.postFirstItem}
                 </Link>
@@ -204,7 +204,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
           >
             <div>
               <h2>{t.profile.myBids}</h2>
-              <p className="text-xs font-medium text-muted-foreground">{t.profile.bidsSubtitle}</p>
+              <p className="text-xs text-muted-foreground">{t.profile.bidsSubtitle}</p>
             </div>
 
             {bids.length ? (
@@ -216,15 +216,15 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                       <div className="min-w-0 space-y-0.5">
                         <Link
                           href={`/items/${entry.itemId}`}
-                          className="line-clamp-2 break-words text-sm font-semibold leading-tight text-foreground hover:underline sm:text-base"
+                          className="block truncate text-sm font-semibold text-foreground hover:underline"
                         >
                           {entry.title}
                         </Link>
-                        <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                        <p className="text-xs text-muted-foreground tabular-nums">
                           {t.profile.yourBid}:{" "}
-                          <span className="font-semibold text-foreground">{baht(entry.yourBid)}</span>
+                          <span className="font-medium text-foreground">{baht(entry.yourBid)}</span>
                           {entry.currentPrice > entry.yourBid && (
-                            <> · {t.profile.topBid}: <span className="font-semibold text-foreground">{baht(entry.currentPrice)}</span></>
+                            <> · {t.profile.topBid}: <span className="font-medium text-foreground">{baht(entry.currentPrice)}</span></>
                           )}
                         </p>
                       </div>
@@ -236,7 +236,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
             ) : (
               <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
                 <p className="text-sm font-medium text-foreground">{t.profile.emptyBidsTitle}</p>
-                <p className="text-xs font-medium text-muted-foreground">{t.profile.emptyBidsBody}</p>
+                <p className="text-xs text-muted-foreground">{t.profile.emptyBidsBody}</p>
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
                   {t.profile.browseLiveAuctions}
                 </Link>
@@ -254,7 +254,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
           >
             <div>
               <h2>{t.profile.myWinsTitle}</h2>
-              <p className="text-xs font-medium text-muted-foreground">{t.profile.winsSubtitle}</p>
+              <p className="text-xs text-muted-foreground">{t.profile.winsSubtitle}</p>
             </div>
 
             {wins.length ? (
@@ -269,13 +269,13 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                           <div className="min-w-0 space-y-0.5">
                             <Link
                               href={`/items/${item.id}`}
-                              className="line-clamp-2 break-words text-sm font-semibold leading-tight text-foreground hover:underline sm:text-base"
+                              className="block truncate text-sm font-semibold text-foreground hover:underline"
                             >
                               {item.title}
                             </Link>
-                            <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                            <p className="text-xs text-muted-foreground tabular-nums">
                               {t.saleTypes[item.saleType]} ·{" "}
-                              <span className="font-semibold text-foreground">
+                              <span className="font-medium text-foreground">
                                 {item.finalPrice > 0 ? baht(item.finalPrice) : t.feed.free}
                               </span>
                             </p>
@@ -284,7 +284,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                         <Badge className="shrink-0">{pickupLabel}</Badge>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-muted/70 px-3 py-2 text-xs font-medium text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
                           {item.sellerName}: <strong className="text-foreground">{item.sellerLineId || t.profile.lineNotSet}</strong>
                         </span>
@@ -302,7 +302,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
             ) : (
               <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
                 <p className="text-sm font-medium text-foreground">{t.profile.emptyWinsTitle}</p>
-                <p className="text-xs font-medium text-muted-foreground">{t.profile.emptyWinsBody}</p>
+                <p className="text-xs text-muted-foreground">{t.profile.emptyWinsBody}</p>
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
                   {t.profile.exploreMarketplace}
                 </Link>

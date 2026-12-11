@@ -144,7 +144,7 @@ export function RoomView({
       </div>
       <div className="contents md:col-start-2 md:row-start-1 md:grid md:gap-3">
         <section className="row-start-1 min-w-0 space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1 font-medium text-foreground">
               <SaleTypeIcon saleType={room.saleType} size={16} />
               {t.saleTypes[room.saleType]}
@@ -159,18 +159,18 @@ export function RoomView({
           </p>
         </section>
         <section className="panel row-start-4 space-y-1 p-3 md:row-start-2">
-          <p className="text-xs font-medium text-muted-foreground">{t.room.seller}</p>
+          <p className="text-xs text-muted-foreground">{t.room.seller}</p>
           <div className="flex flex-wrap items-center gap-2">
             <p className="break-words text-sm font-semibold">{room.seller.name}</p>
             {room.seller.role === "PROFESSOR" && <Badge>{t.roles.PROFESSOR}</Badge>}
             {room.seller.verified && <Badge><BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> {t.room.kbuVerified}</Badge>}
           </div>
-          <p className="inline-flex flex-wrap items-center gap-1 break-words text-xs font-medium text-muted-foreground">
+          <p className="inline-flex flex-wrap items-center gap-1 break-words text-sm text-muted-foreground">
             <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
             {t.campuses[room.campus]} · {sellerFacultyText}
           </p>
           {room.signedIn && room.seller.lineId && (
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t.room.lineId}: <strong className="break-all font-semibold text-foreground">{room.seller.lineId}</strong>
             </p>
           )}
@@ -178,7 +178,7 @@ export function RoomView({
         <section aria-label="Price and offers" className="panel row-start-3 space-y-3 p-4">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
             <div>
-              <p className="text-xs font-medium text-muted-foreground">{room.status === "SOLD" ? t.room.finalPrice : auction ? room.bidCount ? t.room.currentBid : t.room.startingBid : t.room.price}</p>
+              <p className="text-sm text-muted-foreground">{room.status === "SOLD" ? t.room.finalPrice : auction ? room.bidCount ? t.room.currentBid : t.room.startingBid : t.room.price}</p>
               <p className="mt-0.5 text-3xl leading-tight font-bold tabular-nums">
                 {room.price === 0 ? t.feed.free : baht(room.price)}
               </p>
@@ -188,7 +188,7 @@ export function RoomView({
                 <Gavel size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
                 {t.feed.bidCount(room.bidCount)}
               </a>
-              {room.endsAt && <p className="mt-1 inline-flex items-center justify-end gap-1 text-sm font-semibold leading-tight tabular-nums text-foreground">
+              {room.endsAt && <p className="mt-1 inline-flex items-center justify-end gap-1 font-semibold text-foreground tabular-nums">
                 <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
                 {room.status === "LIVE" && !ended ? `${remaining(room.endsAt, now)} ${t.feed.left}` : t.feed.ended}
               </p>}
@@ -226,8 +226,8 @@ export function RoomView({
                   </Button>
                 </form>
                 {room.saleType === "FLASH_AUCTION" && <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" disabled={pending} className="tabular-nums" onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+฿5</Button>
-                  <Button variant="outline" disabled={pending} className="tabular-nums" onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+฿10</Button>
+                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+฿5</Button>
+                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+฿10</Button>
                 </div>}
               </> : <Button className="w-full" disabled={pending} onClick={() => submit("/offer", { kind: room.saleType === "BUY_NOW" ? "buy" : "reserve" })}>
                 {room.saleType === "BUY_NOW" ? (
@@ -238,7 +238,7 @@ export function RoomView({
               </Button>}
             {notice && <Notice {...notice} />}
           </div>}
-          {room.status === "LIVE" && !ended && auction && <p className="text-xs font-medium text-muted-foreground">{t.room.lateBidNote(LATE_BID_EXTENSION_SECONDS)}</p>}
+          {room.status === "LIVE" && !ended && auction && <p className="text-xs text-muted-foreground">{t.room.lateBidNote(LATE_BID_EXTENSION_SECONDS)}</p>}
         </section>
       </div>
     </div>
@@ -254,7 +254,7 @@ export function RoomView({
         : <p className="text-sm text-muted-foreground">{t.room.noWinningBid}</p>}
       {room.partner && <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-md border border-border bg-muted p-3">
-          <p className="text-xs font-medium text-muted-foreground">{t.room.partnerLineId(room.partner.name)}</p>
+          <p className="text-xs text-muted-foreground">{t.room.partnerLineId(room.partner.name)}</p>
           <p className="break-all font-semibold">{room.partner.lineId || t.room.lineIdNotProvided}</p>
         </div>
         <form className="space-y-2" onSubmit={event => {
@@ -276,14 +276,14 @@ export function RoomView({
     <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <section className="panel min-w-0 space-y-2 p-4">
         <h2>{t.room.description}</h2>
-        <p className="whitespace-pre-wrap break-words text-sm leading-normal sm:text-base">{room.description}</p>
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{room.description}</p>
       </section>
       <section className="panel min-w-0 space-y-2 p-4">
         <h2>{t.room.itemSpecifics}</h2>
         <table className="w-full text-left text-sm">
           <tbody className="divide-y divide-border">
             {specs.map(([label, value]) => <tr key={label}>
-              <th scope="row" className="w-2/5 py-2 pr-3 text-xs font-medium text-muted-foreground">{label}</th>
+              <th scope="row" className="w-2/5 py-2 pr-3 font-normal text-muted-foreground">{label}</th>
               <td className="break-words py-2">{value}</td>
             </tr>)}
           </tbody>
@@ -297,7 +297,7 @@ export function RoomView({
         {room.bids.map((entry, index) => <li key={entry.id} className="flex items-center justify-between gap-2 py-2 text-sm">
           <div className="min-w-0">
             <p className="break-words font-medium">{entry.name}{entry.yours ? t.room.youSuffix : ""}</p>
-            <p className="text-xs font-medium text-muted-foreground">{date.format(new Date(entry.createdAt))}{index === 0 ? t.room.highestBidTag : ""}</p>
+            <p className="text-xs text-muted-foreground">{date.format(new Date(entry.createdAt))}{index === 0 ? t.room.highestBidTag : ""}</p>
           </div>
           <span className="shrink-0 font-semibold tabular-nums">{baht(entry.amount)}</span>
         </li>)}
@@ -306,7 +306,7 @@ export function RoomView({
 
     {outbid && <div role="alert" className="panel fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-center gap-3 border-l-4 border-l-primary p-3 shadow-sm">
       <Bell size={18} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
-      <div className="min-w-0 flex-1 text-sm leading-normal"><strong className="font-semibold">{t.room.outbidTitle}</strong><p className="font-semibold tabular-nums">{t.room.outbidBody(baht(room.price))}</p></div>
+      <div className="min-w-0 flex-1 text-sm"><strong>{t.room.outbidTitle}</strong><p>{t.room.outbidBody(baht(room.price))}</p></div>
       <button className="grid size-10 place-items-center rounded-md hover:bg-muted" aria-label="Dismiss notification" onClick={() => setOutbid(false)}><X size={18} strokeWidth={ICON_STROKE} aria-hidden /></button>
     </div>}
   </div>;

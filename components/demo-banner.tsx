@@ -19,7 +19,7 @@ export function DemoBanner({
     <div
       role="note"
       className={cn(
-        "flex flex-wrap items-center gap-2 rounded-md border border-border bg-secondary px-3 py-2 text-sm leading-normal text-muted-foreground",
+        "flex flex-wrap items-center gap-2 rounded-md border border-border bg-secondary px-3 py-2 text-xs text-muted-foreground",
         className,
       )}
     >

@@ -68,7 +68,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 id="feed-title" className="break-words">{q ? t.feed.resultsFor(q) : category ? t.categories[category] : t.feed.browseListings}</h1>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <p>{t.feed.listingCount(items.length, active.length > 60)}</p>
             {q && (
               <Link href={browseLink(filters, { q: "" })} className="text-xs font-medium text-primary underline underline-offset-2">

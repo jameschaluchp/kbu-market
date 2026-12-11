@@ -184,7 +184,7 @@ export function AdminPanel({
               <li key={user.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="line-clamp-2 break-words text-sm font-semibold leading-tight">{user.name}</p>
+                    <p className="break-words text-sm font-semibold">{user.name}</p>
                     <Badge>{t.roles[user.role]}</Badge>
                     {user.verified && (
                       <Badge>
@@ -194,13 +194,13 @@ export function AdminPanel({
                     )}
                     {user.isDemo && <Badge>{t.admin.demo}</Badge>}
                   </div>
-                  <p className="break-all text-xs font-medium text-muted-foreground">
+                  <p className="break-all text-xs text-muted-foreground">
                     {[user.email, user.studentId ? `ID ${user.studentId}` : null, facultyLabel(user.faculty, locale), t.campuses[user.campus]]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  <p className="text-xs font-medium text-muted-foreground tabular-nums">
-                    {t.admin.walletLabel}: <strong className="font-semibold tabular-nums text-foreground">{coins(user.walletBalance)} {t.nav.coins}</strong>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {t.admin.walletLabel}: <strong className="text-foreground">{coins(user.walletBalance)} {t.nav.coins}</strong>
                   </p>
                 </div>
                 <div className="shrink-0">
@@ -237,17 +237,17 @@ export function AdminPanel({
               <li key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/items/${item.id}`} className="line-clamp-2 break-words text-sm font-semibold leading-tight hover:underline sm:text-base">
+                    <Link href={`/items/${item.id}`} className="break-words text-sm font-semibold hover:underline">
                       {item.title}
                     </Link>
                     <Badge>{t.statuses[item.status]}</Badge>
                   </div>
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
                     <span className="inline-flex items-center gap-1">
                       <SaleTypeIcon saleType={item.saleType} size={14} />
                       {t.saleTypes[item.saleType]}
                     </span>
-                    <span className="font-semibold tabular-nums text-foreground">· {item.price === 0 ? t.feed.free : baht(item.price)}</span>
+                    <span>· {item.price === 0 ? t.feed.free : baht(item.price)}</span>
                     {isAuction && <span>· {t.feed.bidCount(item.bidCount)}</span>}
                     <span>· {item.sellerName}</span>
                     <span>· {t.campuses[item.campus]}</span>

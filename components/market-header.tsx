@@ -22,7 +22,7 @@ export function MarketHeader({ balance, isAdmin = false }: { balance: number | n
       <Link href="/" className="flex w-fit items-center whitespace-nowrap" aria-label="KBU Market home">
         <KbuLogo size={32} />
       </Link>
-      <nav aria-label="Account and selling" className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs font-medium sm:gap-x-3.5 sm:text-sm lg:order-3">
+      <nav aria-label="Account and selling" className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 text-xs sm:gap-x-3.5 sm:text-sm lg:order-3">
         <LanguageSwitcher />
         {isAdmin && (
           <Link href="/admin" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
@@ -39,12 +39,12 @@ export function MarketHeader({ balance, isAdmin = false }: { balance: number | n
           {t.nav.postItem}
         </Link>
         {balance === null ? (
-          <Link href="/signup" className="font-medium hover:underline">{t.nav.signIn}</Link>
+          <Link href="/signup" className="hover:underline">{t.nav.signIn}</Link>
         ) : (
           <Link href="/profile" className="inline-flex items-center gap-1 hover:underline">
             <Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
             <span className="sm:hidden">{t.nav.profile}</span>
-            <span className="hidden font-semibold tabular-nums sm:inline">{coins(balance)} {t.nav.coins}</span>
+            <span className="hidden tabular-nums sm:inline">{coins(balance)} {t.nav.coins}</span>
           </Link>
         )}
       </nav>
@@ -64,7 +64,7 @@ export function MarketHeader({ balance, isAdmin = false }: { balance: number | n
       </form>
     </div>
     <nav aria-label="Listing categories" className="relative min-w-0 border-t border-border">
-      <div className="page-shell flex min-w-0 gap-5 overflow-x-auto pr-8 text-sm font-medium [scrollbar-width:none] sm:gap-7">
+      <div className="page-shell flex min-w-0 gap-5 overflow-x-auto pr-8 text-sm [scrollbar-width:none] sm:gap-7">
         {links.map(([category, label]) => {
           const active = path === "/" && filters.category === category && !filters.sale && !filters.sort;
           return <Link key={category ?? "all"} href={browseLink(filters, { category, sale: undefined, sort: undefined })}

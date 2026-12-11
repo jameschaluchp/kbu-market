@@ -38,7 +38,7 @@ export function AuctionShare({ url, locale = "th" }: { url: string; locale?: Loc
       <QrCode size={17} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> {t.room.scanToBid}
     </summary>
     <div className="panel fixed inset-x-4 top-20 z-40 mx-auto w-fit max-w-[calc(100vw-2rem)] space-y-2 p-3 shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mx-0 sm:mt-2 sm:w-max sm:max-w-[85vw] sm:shadow-sm">
-      <p className="text-center text-xs font-medium text-muted-foreground">{t.room.scanPrompt}</p>
+      <p className="text-center text-xs font-bold text-muted-foreground">{t.room.scanPrompt}</p>
       <svg width={pixels} height={pixels} viewBox={`${-quietZone} ${-quietZone} ${viewSize} ${viewSize}`}
         role="img" aria-label="QR code to open this auction" shapeRendering="crispEdges"
         className="mx-auto block h-auto max-w-full">

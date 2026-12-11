@@ -77,34 +77,34 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
       <WatchlistButton itemId={item.id} title={item.title} className="absolute top-1.5 right-1.5" />
     </div>
     <div className="min-w-0 space-y-1">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1">
           <SaleTypeIcon saleType={item.saleType} size={16} />
           {t.saleTypes[item.saleType]}
         </span>
         {endingSoon && <span className="border-l border-border pl-2 font-semibold text-primary">{t.feed.endingSoonBadge}</span>}
       </div>
-      <Link href={href} className="line-clamp-2 break-words text-sm font-semibold leading-tight hover:underline sm:text-base">{item.title}</Link>
+      <Link href={href} className="line-clamp-2 break-words text-sm font-medium leading-snug hover:underline md:text-base">{item.title}</Link>
       <p className="text-xl leading-tight font-bold tabular-nums md:text-[1.375rem]">
         {item.saleType === "PASS_IT_ON" ? t.feed.free : baht(item.price)}
       </p>
-      {item.endsAt && <p className="inline-flex flex-wrap items-center gap-x-1 text-xs font-medium text-muted-foreground">
+      {item.endsAt && <p className="inline-flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground tabular-nums">
         <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className={"shrink-0 " + (endingSoon ? "text-primary" : "text-muted-foreground")} />
-        <span className="tabular-nums">{t.feed.bidCount(item.bidCount)}</span>
+        <span>{t.feed.bidCount(item.bidCount)}</span>
         <span aria-hidden>·</span>
-        <span className="font-semibold tabular-nums text-foreground">{timeLeft && timeLeft > 0 ? `${remaining(item.endsAt, now)} ${t.feed.left}` : t.feed.ended}</span>
+        <span>{timeLeft && timeLeft > 0 ? `${remaining(item.endsAt, now)} ${t.feed.left}` : t.feed.ended}</span>
       </p>}
-      <p className="flex min-w-0 items-center gap-1 text-xs font-medium text-muted-foreground" title={locationText}>
+      <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground" title={locationText}>
         <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-muted-foreground" />
         <span className="truncate">{locationText}</span>
       </p>
       {flash && !item.own && signedIn && timeLeft !== null && timeLeft > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
-          <Button disabled={pending} onClick={() => bid(5)} variant="outline" className="min-h-8 px-2 text-xs font-semibold tabular-nums" aria-label={"Bid plus ฿5 on " + item.title}>+฿5</Button>
-          <Button disabled={pending} onClick={() => bid(10)} variant="outline" className="min-h-8 px-2 text-xs font-semibold tabular-nums" aria-label={"Bid plus ฿10 on " + item.title}>+฿10</Button>
+          <Button disabled={pending} onClick={() => bid(5)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus ฿5 on " + item.title}>+฿5</Button>
+          <Button disabled={pending} onClick={() => bid(10)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus ฿10 on " + item.title}>+฿10</Button>
         </div>
       )}
-      {notice && <p role="status" className={"text-sm leading-normal " + (notice.error ? "font-medium text-destructive" : "text-foreground")}>{notice.text}</p>}
+      {notice && <p role="status" className={"text-xs " + (notice.error ? "text-destructive" : "text-foreground")}>{notice.text}</p>}
     </div>
   </article>;
 }

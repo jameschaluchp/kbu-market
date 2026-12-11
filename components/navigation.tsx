@@ -21,7 +21,7 @@ export function Navigation() {
     {links.map(({ href, text, Icon }) => {
       const active = pathname === href || (href === "/" && pathname.startsWith("/items/"));
       return <Link key={href} href={href} aria-current={active ? "page" : undefined}
-        className={cn("flex min-h-13 min-w-0 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-xs font-medium leading-tight",
+        className={cn("flex min-h-13 min-w-0 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-xs",
           active ? "border-primary font-semibold text-foreground" : "border-transparent text-muted-foreground hover:bg-muted")}>
         <Icon size={18} strokeWidth={ICON_STROKE} aria-hidden className={active ? "text-primary" : "text-muted-foreground"} />
         <span className="truncate max-w-full">{text}</span>
