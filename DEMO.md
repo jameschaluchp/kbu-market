@@ -15,6 +15,18 @@
    wsl docker compose logs tunnel
    ```
 2. Copy the latest `https://…trycloudflare.com` URL from the tunnel logs.
+
+### Resetting the live demo data on Railway
+
+Seeded auctions end within about 5 hours (the longest is 310 minutes), so reset the demo data on the morning of the pitch. `prisma/seed.cjs` runs `FORCE_RESEED=1` on container startup:
+
+1. In Railway, open the app service → **Variables** and set `FORCE_RESEED=1` (keep `DEMO_SEED=1`).
+2. Redeploy or restart the service. On startup the container runs `prisma migrate deploy`, then the seed. With `FORCE_RESEED=1` the seed deletes all listings and everything tied to them (bids, reservations, ratings, reports, trade chat messages, item wallet transactions), resets every wallet to 2,000 starter coins, and recreates the demo listings with fresh end times. User accounts, sessions, and uploaded photo files are kept.
+3. Check the deploy logs for `FORCE_RESEED=1: deleted …` followed by `Demo listings refreshed…`.
+4. Set `FORCE_RESEED` back to `0` so later restarts don't wipe the data again. Changing the variable redeploys the service, and that restart skips the seed because listings already exist.
+
+Without `FORCE_RESEED=1`, the seed only runs when the `Item` table is empty.
+
 3. Open **three separate browser sessions** (e.g., laptop + two phones, or regular window + incognito + phone):
    - **Device A (Laptop / Projector):** Sign in as **Mali S.** (Engineering · Romklao)
    - **Device B (Phone 1):** Sign in as **Pim T.** (Architecture & Design · Romklao)

@@ -25,10 +25,39 @@ const fixtures = [
   ["Dorm reading lamp", "Flexible neck and USB power. Warm light for late study.", "DORM_FURNITURE", "GOOD", "BUY_NOW", "electronics", 65, 0, 2],
 ];
 
+// FORCE_RESEED=1: wipe demo marketplace data so the seed below recreates fresh listings
+// with new auction end times. User accounts, sessions and uploaded photo files are kept.
+async function resetDemoData(tx) {
+  // Every child table (bids, wallet transactions, reservations, ratings, reports,
+  // trade chat messages) references Item with ON DELETE CASCADE.
+  const [bids, messages, transactions] = await Promise.all([
+    tx.bid.count(), tx.message.count(), tx.walletTransaction.count({ where: { itemId: { not: null } } }),
+  ]);
+  const items = await tx.item.deleteMany();
+  // Reset every wallet to the starter state so no coins stay spent or topped up
+  // on trades that no longer exist (demo users, guest judges and signed-up users).
+  const removedLedger = await tx.walletTransaction.deleteMany();
+  const users = await tx.user.findMany({ select: { id: true } });
+  await tx.user.updateMany({ data: { walletBalance: 2000, creditScore: 100 } });
+  if (users.length) {
+    await tx.walletTransaction.createMany({
+      data: users.map(user => ({ userId: user.id, type: "STARTER", amount: 2000 })),
+    });
+  }
+  console.log(
+    `FORCE_RESEED=1: deleted ${items.count} items (${bids} bids, ${messages} chat messages, ` +
+    `${transactions} item wallet transactions), cleared ${removedLedger.count} ledger rows, ` +
+    `reset ${users.length} wallets to 2000 starter coins. User accounts kept.`,
+  );
+}
+
 async function seed() {
   const now = Date.now();
   await db.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(602016)`;
+    if (process.env.FORCE_RESEED === "1") {
+      await resetDemoData(tx);
+    }
     const existingItems = await tx.item.count();
     if (existingItems > 0) {
       console.log(`Skipping seed: ${existingItems} items already exist.`);
