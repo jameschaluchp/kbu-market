@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8f7fb;
+  --foreground: #221632;
+  --card: #ffffff;
+  --card-foreground: #221632;
+  --primary: #57218a;
+  --primary-foreground: #ffffff;
+  --secondary: #eee5f8;
+  --secondary-foreground: #52227c;
+  --muted: #f0edf4;
+  --muted-foreground: #645971;
+  --accent: #f8df98;
+  --accent-foreground: #50300a;
+  --destructive: #a21c46;
+  --border: #e6dfed;
+  --input: #e6dfed;
+  --ring: #7b4ca8;
+  --radius: 0.9rem;
+}
+
+@theme inline {
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  body { @apply bg-background font-sans text-foreground antialiased; }
+  h1 { @apply text-3xl font-extrabold tracking-tight sm:text-4xl; }
+  h2 { @apply text-xl font-extrabold tracking-tight; }
+  label { @apply grid gap-1.5 text-sm font-bold; }
+  input:not([type=checkbox]), select, textarea {
+    @apply min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+  a:focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-ring; }
+  button { cursor: pointer; }
+}
+
+@utility panel { @apply rounded-2xl border border-border bg-card; }
+@utility page-shell { @apply mx-auto w-full max-w-6xl px-4 sm:px-8; }
+@utility action-dock {
+  @apply sticky z-20 rounded-2xl border border-border bg-card p-3 shadow-lg;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  @media (min-width: 768px) { bottom: 1rem; }
+}
