@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Tools &amp; model-making">
-  <rect width="400" height="400" fill="#f1f1f1" />
-  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="21" fill="#707070">Tools &amp; model-making</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" role="img" aria-label="Tools and model-making illustration">
+  <rect width="400" height="400" fill="#FAFAFA" />
+  <circle cx="200" cy="186" r="108" fill="#FFF4EE" />
+  <g stroke="#3F3F46" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="110" y="132" width="180" height="126" rx="10" fill="#FFFFFF" />
+    <path d="M130 152H270M130 176H270M130 200H270M130 224H270" stroke="#E5E5E5" stroke-width="2.5" />
+    <path d="M156 146V240M196 146V240M236 146V240" stroke="#E5E5E5" stroke-width="2.5" />
+    <path d="M136 234L224 146L242 164L154 252L126 260L136 234Z" fill="#FFFFFF" stroke="#3F3F46" stroke-width="4.5" />
+    <path d="M210 160L228 178" stroke="#F26522" stroke-width="4.5" />
+    <path d="M148 118H252L262 132H138L148 118Z" fill="#F26522" stroke="#F26522" stroke-width="3" />
+  </g>
+  <text x="200" y="330" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#707070">Tools &amp; model-making</text>
 </svg>

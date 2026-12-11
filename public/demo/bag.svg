@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Other">
-  <rect width="400" height="400" fill="#f1f1f1" />
-  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="21" fill="#707070">Other</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" role="img" aria-label="Campus tote and accessories illustration">
+  <rect width="400" height="400" fill="#FAFAFA" />
+  <circle cx="200" cy="186" r="108" fill="#FFF4EE" />
+  <g stroke="#3F3F46" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M164 142V122C164 104 180 92 200 92C220 92 236 104 236 122V142" />
+    <path d="M126 142H274L262 268C261 274 256 278 250 278H150C144 278 139 274 138 268L126 142Z" fill="#FFFFFF" />
+    <path d="M132 172H268" stroke="#71717A" stroke-width="3" />
+    <rect x="172" y="196" width="56" height="40" rx="6" fill="#FFF4EE" stroke="#F26522" stroke-width="3.5" />
+  </g>
+  <text x="200" y="330" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#707070">Other</text>
 </svg>

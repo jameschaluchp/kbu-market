@@ -26,12 +26,12 @@ const fixtures = [
 ];
 
 async function seed() {
-  const force = process.env.FORCE_RESEED === "1";
   const now = Date.now();
   await db.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(602016)`;
-    if (!force && await tx.user.count()) {
-      console.log("Database already populated. Set FORCE_RESEED=1 to refresh demo listings.");
+    const existingItems = await tx.item.count();
+    if (existingItems > 0) {
+      console.log(`Skipping seed: ${existingItems} items already exist.`);
       return;
     }
     for (const person of people) {
@@ -39,12 +39,6 @@ async function seed() {
         ...person, isDemo: true, verified: true,
         walletTransactions: { create: { type: "STARTER", amount: 2000 } },
       } });
-    }
-    if (force) {
-      await tx.item.updateMany({
-        where: { id: { startsWith: "demo-item-" }, isDemo: true, status: "LIVE", bids: { every: { id: { startsWith: "seed-bid-" } } } },
-        data: { status: "ENDED", settledAt: new Date(now) },
-      });
     }
     for (const [index, fixture] of fixtures.entries()) {
       const [title, description, category, condition, saleType, art, startPrice, minutes, sellerIndex] = fixture;

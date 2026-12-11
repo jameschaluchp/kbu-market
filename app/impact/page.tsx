@@ -1,20 +1,24 @@
 import Link from "next/link";
 import type { Campus, Category } from "@prisma/client";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { DemoBanner } from "@/components/demo-banner";
 import { ImpactBreakdown, type CampusStat, type CategoryStat } from "@/components/impact/campus-breakdown";
 import { COMMUNITY_FUND_RATE, IMPACT_FACTORS } from "@/components/impact/factors";
 import { ImpactMetricCards } from "@/components/impact/metric-cards";
+import { ImpactMethodology } from "@/components/impact/methodology";
 import { campuses, categories } from "@/lib/catalog";
-import { prisma } from "@/lib/db";
+import { ensureUserSchema, prisma } from "@/lib/db";
+import { getMessages } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale-server";
 import { settleExpired } from "@/lib/market";
 
 export const metadata = { title: "Community impact" };
 export const dynamic = "force-dynamic";
 
 export default async function Impact() {
+  await ensureUserSchema();
   await settleExpired();
-  const [groups, liveCount] = await Promise.all([
+  const [groups, liveCount, locale] = await Promise.all([
     prisma.item.groupBy({
       by: ["category", "campus", "saleType"],
       where: { status: { in: ["SOLD", "RESERVED"] }, winnerId: { not: null } },
@@ -22,7 +26,9 @@ export default async function Impact() {
       _sum: { finalPrice: true },
     }),
     prisma.item.count({ where: { status: "LIVE" } }),
+    getLocale(),
   ]);
+  const t = getMessages(locale);
 
   const campusTotals: Record<Campus, { items: number; wasteKg: number }> = {
     ROMKLAO: { items: 0, wasteKg: 0 },
@@ -80,13 +86,27 @@ export default async function Impact() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2"><h1>Community impact</h1><Badge>Demo data</Badge></div>
-          <p className="text-sm text-muted-foreground">{liveCount} live {liveCount === 1 ? "listing" : "listings"} across Romklao and Pattanakarn</p>
+      <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-4">
+        <div className="space-y-1">
+          <h1>{t.impact.title}</h1>
+          <p className="text-sm text-muted-foreground">{t.impact.liveListingsSummary(liveCount)}</p>
         </div>
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>Browse listings</Link>
+        <Link href="/" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary hover:underline">
+          {t.impact.browseListings} →
+        </Link>
       </header>
+
+      <DemoBanner locale={locale} message={t.impact.demoMessage} />
+
+      {itemsReused === 0 && (
+        <section className="panel space-y-2 p-5 text-center sm:p-6">
+          <h2>{t.impact.emptyTitle}</h2>
+          <p className="text-sm text-muted-foreground">{t.impact.emptyBody}</p>
+          <div className="pt-1">
+            <Link href="/" className={buttonVariants()}>{t.impact.exploreLive}</Link>
+          </div>
+        </section>
+      )}
 
       <ImpactMetricCards
         itemsReused={itemsReused}
@@ -94,6 +114,7 @@ export default async function Impact() {
         co2AvoidedKg={co2AvoidedKg}
         auctionTotalCoins={auctionTotalCoins}
         communityFundCoins={communityFundCoins}
+        locale={locale}
       />
 
       <ImpactBreakdown
@@ -101,7 +122,10 @@ export default async function Impact() {
         auctionTotalCoins={auctionTotalCoins}
         campusStats={campusStats}
         categoryStats={categoryStats}
+        locale={locale}
       />
+
+      <ImpactMethodology locale={locale} />
     </div>
   );
 }

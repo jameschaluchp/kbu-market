@@ -1,4 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Dorm &amp; furniture">
-  <rect width="400" height="400" fill="#f1f1f1" />
-  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="21" fill="#707070">Dorm &amp; furniture</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" role="img" aria-label="Dorm fan illustration">
+  <rect width="400" height="400" fill="#FAFAFA" />
+  <circle cx="200" cy="186" r="108" fill="#FFF4EE" />
+  <g stroke="#3F3F46" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="200" cy="166" r="64" fill="#FFFFFF" />
+    <circle cx="200" cy="166" r="52" stroke="#D4D4D8" stroke-width="2.5" stroke-dasharray="6 6" />
+    <path d="M200 166C190 138 206 118 220 126C232 132 224 156 200 166Z" fill="#F6F6F6" stroke="#71717A" stroke-width="3.5" />
+    <path d="M200 166C228 164 242 184 232 196C224 206 204 192 200 166Z" fill="#F6F6F6" stroke="#71717A" stroke-width="3.5" />
+    <path d="M200 166C180 186 158 178 158 164C158 150 180 150 200 166Z" fill="#F6F6F6" stroke="#71717A" stroke-width="3.5" />
+    <circle cx="200" cy="166" r="12" fill="#F26522" stroke="#F26522" stroke-width="3" />
+    <path d="M200 230V262" />
+    <path d="M158 268C158 260 176 256 200 256C224 256 242 260 242 268H158Z" fill="#FFFFFF" />
+  </g>
+  <text x="200" y="330" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#707070">Dorm &amp; furniture</text>
 </svg>

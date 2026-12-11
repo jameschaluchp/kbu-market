@@ -2,10 +2,15 @@
 
 import { useState, type KeyboardEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Gavel, MapPin, MessageCircle, Package, Pencil, Trash2, Trophy } from "lucide-react";
 import type { Campus, ItemStatus, SaleType } from "@prisma/client";
+import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
+import { useLanguage } from "@/components/language-provider";
+import { ListingPhoto } from "@/components/listing-photo";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { campuses, coins, saleTypes } from "@/lib/catalog";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { baht } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 export interface ProfileListing {
@@ -17,6 +22,7 @@ export interface ProfileListing {
   campus: Campus;
   price: number;
   bidCount: number;
+  messageCount: number;
 }
 
 export interface ProfileBid {
@@ -38,8 +44,9 @@ export interface ProfileWin {
   campus: Campus;
   finalPrice: number;
   dropOffPoint: string | null;
+  dropOffTime: string | null;
   sellerName: string;
-  sellerLineId: string;
+  sellerLineId: string | null;
 }
 
 interface ActivityTabsProps {
@@ -50,33 +57,47 @@ interface ActivityTabsProps {
 
 type TabKey = "listings" | "bids" | "wins";
 
-const statusLabels: Record<ItemStatus, string> = {
-  LIVE: "Live",
-  SOLD: "Sold",
-  RESERVED: "Reserved",
-  ENDED: "Ended",
-};
-
 function ItemThumb({ photoUrl, title }: { photoUrl: string; title: string }) {
   return (
     <div className="size-14 shrink-0 overflow-hidden rounded-md border border-border bg-secondary">
-      <img
-        src={photoUrl}
-        alt={title}
-        loading="lazy"
-        className="size-full object-cover"
-      />
+      <ListingPhoto url={photoUrl} alt={title} eager className="size-full" />
     </div>
   );
 }
 
 export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
+  const router = useRouter();
+  const { t } = useLanguage();
   const [active, setActive] = useState<TabKey>("listings");
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [listError, setListError] = useState("");
 
-  const tabs: { key: TabKey; label: string; count: number }[] = [
-    { key: "listings", label: "My listings", count: listings.length },
-    { key: "bids", label: "My bids", count: bids.length },
-    { key: "wins", label: "My wins", count: wins.length },
+  async function removeListing(item: ProfileListing) {
+    const promptText = item.bidCount > 0
+      ? t.room.confirmRemoveWithBids(item.title, item.bidCount)
+      : t.room.confirmRemove(item.title);
+    if (!window.confirm(promptText)) return;
+    setRemovingId(item.id);
+    setListError("");
+    try {
+      const response = await fetch(`/api/items/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) {
+        setListError(data.error ?? "Could not remove listing.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setListError("Connection interrupted. Try again.");
+    } finally {
+      setRemovingId(null);
+    }
+  }
+
+  const tabs: { key: TabKey; label: string; count: number; Icon: typeof Package }[] = [
+    { key: "listings", label: t.profile.myListings, count: listings.length, Icon: Package },
+    { key: "bids", label: t.profile.myBids, count: bids.length, Icon: Gavel },
+    { key: "wins", label: t.profile.myWins, count: wins.length, Icon: Trophy },
   ];
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -96,51 +117,41 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
   }
 
   return (
-    <section className="panel overflow-hidden">
-      <div className="border-b border-border bg-muted/50 p-2">
-        <div
-          role="tablist"
-          aria-label="Your marketplace activity"
-          className="grid grid-cols-3 gap-1.5"
-        >
-          {tabs.map(({ key, label, count }, index) => {
-            const selected = active === key;
-            return (
-              <button
-                key={key}
-                id={`profile-tab-${key}`}
-                role="tab"
-                type="button"
-                aria-selected={selected}
-                aria-controls={`profile-panel-${key}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setActive(key)}
-                onKeyDown={event => handleKeyDown(event, index)}
-                className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-sm",
-                  selected
-                    ? "border-b-2 border-primary bg-card text-foreground"
-                    : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
-                )}
-              >
-                <span className="flex items-center gap-1.5">
-                  <span>{label}</span>
-                </span>
-                <span
-                  className={cn(
-                    "inline-flex min-w-5 items-center justify-center rounded-sm px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums",
-                    selected ? "bg-secondary text-foreground" : "bg-border/70 text-muted-foreground",
-                  )}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+    <section className="space-y-5">
+      <div
+        role="tablist"
+        aria-label="Your marketplace activity"
+        className="flex gap-5 overflow-x-auto border-b border-border [scrollbar-width:none] sm:gap-7"
+      >
+        {tabs.map(({ key, label, count, Icon }, index) => {
+          const selected = active === key;
+          return (
+            <button
+              key={key}
+              id={`profile-tab-${key}`}
+              role="tab"
+              type="button"
+              aria-selected={selected}
+              aria-controls={`profile-panel-${key}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActive(key)}
+              onKeyDown={event => handleKeyDown(event, index)}
+              className={cn(
+                "inline-flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 pb-2.5 text-sm transition-colors",
+                selected
+                  ? "border-primary font-semibold text-foreground"
+                  : "border-transparent font-medium text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Icon size={16} strokeWidth={ICON_STROKE} aria-hidden className={selected ? "text-primary" : "text-muted-foreground"} />
+              <span>{label}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">({count})</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="p-5 sm:p-6">
+      <div>
         {active === "listings" && (
           <div
             id="profile-panel-listings"
@@ -150,56 +161,89 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg">My listings</h2>
-                <p className="text-xs text-muted-foreground">Items you have posted on campus.</p>
+                <h2>{t.profile.myListings}</h2>
+                <p className="text-xs text-muted-foreground">{t.profile.listingsSubtitle}</p>
               </div>
-              <Link href="/post" className={buttonVariants({ variant: "secondary" })}>
-                Post an item
+              <Link href="/post" className={buttonVariants({ variant: "soft", className: "rounded-full px-3.5 text-xs" })}>
+                + {t.profile.postItem}
               </Link>
             </div>
 
+            {listError && <p role="alert" className="text-xs font-medium text-destructive">{listError}</p>}
+
             {listings.length ? (
               <ul className="divide-y divide-border">
-                {listings.map(item => {
-                  const statusLabel = statusLabels[item.status];
-                  return (
-                    <li key={item.id} className="flex items-center justify-between gap-3 py-3.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <ItemThumb photoUrl={item.photoUrl} title={item.title} />
-                        <div className="min-w-0 space-y-0.5">
-                          <Link
-                            href={`/items/${item.id}`}
-                            className="block truncate text-sm font-semibold text-foreground hover:underline"
-                          >
-                            {item.title}
-                          </Link>
-                          <p className="text-xs text-muted-foreground">
-                            {saleTypes[item.saleType]} ·{" "}
-                            <span className="font-medium text-foreground tabular-nums">
-                              {item.price === 0 ? "Free" : `${coins(item.price)} coins`}
-                            </span>
-                            {item.bidCount > 0 && ` · ${item.bidCount} ${item.bidCount === 1 ? "bid" : "bids"}`}
-                          </p>
-                          <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                            {campuses[item.campus]}
-                          </p>
-                        </div>
+                {listings.map(item => (
+                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <ItemThumb photoUrl={item.photoUrl} title={item.title} />
+                      <div className="min-w-0 space-y-0.5">
+                        <Link
+                          href={`/items/${item.id}`}
+                          className="block truncate text-sm font-semibold text-foreground hover:underline"
+                        >
+                          {item.title}
+                        </Link>
+                        <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                          <SaleTypeIcon saleType={item.saleType} size={16} />
+                          {t.saleTypes[item.saleType]} ·{" "}
+                          <span className="font-medium text-foreground tabular-nums">
+                            {item.price === 0 ? t.feed.free : baht(item.price)}
+                          </span>
+                          {item.bidCount > 0 && ` · ${t.feed.bidCount(item.bidCount)}`}
+                        </p>
+                        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
+                          {t.campuses[item.campus]}
+                        </p>
                       </div>
-                      <Badge className="shrink-0">
-                        {statusLabel}
-                      </Badge>
-                    </li>
-                  );
-                })}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {item.messageCount > 0 && (
+                        <Link
+                          href={`/items/${item.id}?chat=1`}
+                          aria-label={`${t.room.buyerChatsTitle} (${item.messageCount})`}
+                          title={t.room.buyerChatsTitle}
+                          className={buttonVariants({ variant: "soft", className: "min-h-7 rounded-full px-2.5 text-xs tabular-nums" })}
+                        >
+                          <MessageCircle size={14} strokeWidth={ICON_STROKE} aria-hidden />
+                          {item.messageCount}
+                        </Link>
+                      )}
+                      <Badge>{t.statuses[item.status]}</Badge>
+                      {item.status === "LIVE" && (
+                        <Link
+                          href={`/items/${item.id}?edit=1`}
+                          aria-label={`${t.room.editListing}: ${item.title}`}
+                          title={t.room.editListing}
+                          className={buttonVariants({ variant: "ghost", className: "min-h-8 rounded-full px-2 text-xs" })}
+                        >
+                          <Pencil size={15} strokeWidth={ICON_STROKE} aria-hidden />
+                        </Link>
+                      )}
+                      {(item.status === "LIVE" || item.status === "ENDED") && (
+                        <Button
+                          type="button"
+                          variant="dangerGhost"
+                          disabled={removingId === item.id}
+                          onClick={() => removeListing(item)}
+                          aria-label={`${t.room.removeListing}: ${item.title}`}
+                          title={t.room.removeListing}
+                          className="min-h-8 rounded-full px-2 text-xs"
+                        >
+                          <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden />
+                        </Button>
+                      )}
+                    </div>
+                  </li>
+                ))}
               </ul>
             ) : (
-              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-foreground">You haven’t posted any items yet.</p>
-                <p className="text-xs text-muted-foreground">
-                  Turn textbooks, calculators, or dorm gear into KBU Coins or pass them on for free.
-                </p>
+              <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
+                <p className="text-sm font-medium text-foreground">{t.profile.emptyListingsTitle}</p>
+                <p className="text-xs text-muted-foreground">{t.profile.emptyListingsBody}</p>
                 <Link href="/post" className={buttonVariants()}>
-                  Post your first item
+                  {t.profile.postFirstItem}
                 </Link>
               </div>
             )}
@@ -214,10 +258,8 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
             className="space-y-4"
           >
             <div>
-              <h2 className="text-lg">My bids</h2>
-              <p className="text-xs text-muted-foreground">
-                Your highest offer on each auction you have joined.
-              </p>
+              <h2>{t.profile.myBids}</h2>
+              <p className="text-xs text-muted-foreground">{t.profile.bidsSubtitle}</p>
             </div>
 
             {bids.length ? (
@@ -234,30 +276,24 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                           {entry.title}
                         </Link>
                         <p className="text-xs text-muted-foreground tabular-nums">
-                          Your bid:{" "}
-                          <span className="font-medium text-foreground">
-                            {coins(entry.yourBid)} coins
-                          </span>
+                          {t.profile.yourBid}:{" "}
+                          <span className="font-medium text-foreground">{baht(entry.yourBid)}</span>
                           {entry.currentPrice > entry.yourBid && (
-                            <> · Top bid: {coins(entry.currentPrice)} coins</>
+                            <> · {t.profile.topBid}: <span className="font-medium text-foreground">{baht(entry.currentPrice)}</span></>
                           )}
                         </p>
                       </div>
                     </div>
-                    <Badge className="shrink-0">
-                      {entry.status}
-                    </Badge>
+                    <Badge className="shrink-0">{t.bidStatuses[entry.status]}</Badge>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-foreground">No bids placed yet.</p>
-                <p className="text-xs text-muted-foreground">
-                  Jump into a flash auction or standard listing to start bidding.
-                </p>
+              <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
+                <p className="text-sm font-medium text-foreground">{t.profile.emptyBidsTitle}</p>
+                <p className="text-xs text-muted-foreground">{t.profile.emptyBidsBody}</p>
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-                  Browse live auctions
+                  {t.profile.browseLiveAuctions}
                 </Link>
               </div>
             )}
@@ -272,16 +308,14 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
             className="space-y-4"
           >
             <div>
-              <h2 className="text-lg">My wins &amp; pickups</h2>
-              <p className="text-xs text-muted-foreground">
-                Items you won, bought, or reserved. Contact the seller via LINE to arrange handover.
-              </p>
+              <h2>{t.profile.myWinsTitle}</h2>
+              <p className="text-xs text-muted-foreground">{t.profile.winsSubtitle}</p>
             </div>
 
             {wins.length ? (
               <ul className="divide-y divide-border">
                 {wins.map(item => {
-                  const pickupLabel = item.dropOffPoint ? "Drop-off set" : "Arrange pickup";
+                  const pickupLabel = item.dropOffPoint ? t.profile.dropOffSet : t.profile.arrangePickup;
                   return (
                     <li key={item.id} className="space-y-2.5 py-3.5">
                       <div className="flex items-center justify-between gap-3">
@@ -295,26 +329,25 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                               {item.title}
                             </Link>
                             <p className="text-xs text-muted-foreground tabular-nums">
-                              {saleTypes[item.saleType]} ·{" "}
+                              {t.saleTypes[item.saleType]} ·{" "}
                               <span className="font-medium text-foreground">
-                                {item.finalPrice > 0 ? `${coins(item.finalPrice)} coins` : "Free"}
+                                {item.finalPrice > 0 ? baht(item.finalPrice) : t.feed.free}
                               </span>
                             </p>
                           </div>
                         </div>
-                        <Badge className="shrink-0">
-                          {pickupLabel}
-                        </Badge>
+                        <Badge className="shrink-0">{pickupLabel}</Badge>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          {item.sellerName}: <strong className="text-foreground">{item.sellerLineId}</strong>
+                          {item.sellerName}: <strong className="text-foreground">{item.sellerLineId || t.profile.lineNotSet}</strong>
                         </span>
                         <span className="inline-flex items-center gap-1">
+                          <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
                           {item.dropOffPoint
-                            ? `${campuses[item.campus]} · ${item.dropOffPoint}`
-                            : `${campuses[item.campus]} · Choose drop-off in listing`}
+                            ? `${t.campuses[item.campus]} · ${item.dropOffPoint}${item.dropOffTime ? ` · ${item.dropOffTime}` : ""}`
+                            : `${t.campuses[item.campus]} · ${t.profile.chooseDropOffInListing}`}
                         </span>
                       </div>
                     </li>
@@ -322,13 +355,11 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                 })}
               </ul>
             ) : (
-              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-foreground">No wins or reservations yet.</p>
-                <p className="text-xs text-muted-foreground">
-                  Items you win, buy now, or reserve via Pass-it-on will appear here with seller LINE details.
-                </p>
+              <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
+                <p className="text-sm font-medium text-foreground">{t.profile.emptyWinsTitle}</p>
+                <p className="text-xs text-muted-foreground">{t.profile.emptyWinsBody}</p>
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-                  Explore marketplace
+                  {t.profile.exploreMarketplace}
                 </Link>
               </div>
             )}

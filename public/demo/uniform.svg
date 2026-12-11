@@ -1,4 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Uniforms">
-  <rect width="400" height="400" fill="#f1f1f1" />
-  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="21" fill="#707070">Uniforms</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" role="img" aria-label="Uniforms illustration">
+  <rect width="400" height="400" fill="#FAFAFA" />
+  <circle cx="200" cy="186" r="108" fill="#FFF4EE" />
+  <g stroke="#3F3F46" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 112L122 132L102 178L134 192L146 168V266H254V168L266 192L298 178L278 132L232 112" fill="#FFFFFF" />
+    <path d="M168 112C174 128 186 136 200 136C214 136 226 128 232 112" />
+    <path d="M168 112L184 146L200 136L216 146L232 112" />
+    <path d="M200 136V266" stroke="#71717A" stroke-width="3" />
+    <circle cx="200" cy="166" r="3" fill="#3F3F46" stroke="none" />
+    <circle cx="200" cy="196" r="3" fill="#3F3F46" stroke="none" />
+    <circle cx="200" cy="226" r="3" fill="#3F3F46" stroke="none" />
+    <rect x="216" y="162" width="24" height="22" rx="3" stroke="#F26522" stroke-width="3.5" />
+  </g>
+  <text x="200" y="330" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#707070">Uniforms</text>
 </svg>

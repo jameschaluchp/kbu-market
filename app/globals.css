@@ -47,14 +47,29 @@
   h2 { @apply text-lg font-semibold; }
   label { @apply grid gap-1.5 text-sm font-medium; }
   input:not([type=checkbox]):not([type=hidden]), select, textarea {
-    @apply min-h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring;
+    @apply min-h-10 w-full rounded-lg border border-[#d4d4d4] bg-card px-3 py-2 text-foreground transition-colors hover:border-[#a3a3a3] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring;
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23707070' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1rem 1rem;
+    cursor: pointer;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
   }
   a:focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-ring; }
   button { cursor: pointer; }
 }
 
 @utility panel { @apply rounded-md border border-border bg-card; }
-@utility page-shell { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8; }
+@utility page-shell { @apply mx-auto w-full min-w-0 max-w-[1440px] px-4 sm:px-6 lg:px-8; }
 @utility action-dock {
   @apply sticky z-20 rounded-md border border-border bg-card p-3;
   bottom: calc(3.75rem + env(safe-area-inset-bottom));

@@ -1,40 +1,78 @@
 # KBU Market
 
-**Find it on campus.** KBU Market helps Kasem Bundit University students at Romklao and Pattanakarn trade the things they need for class and dorm life. Built for the **Life at KBU** hackathon.
+**Buy, bid, and pass it on across campus.**
+KBU Market is a second-hand campus marketplace and live auction platform for **Kasem Bundit University** students and professors at the **Romklao** and **Pattanakarn** campuses. Built for the **Life at KBU** hackathon.
 
-## What you can do
+- **Live demo:** https://app-production-c2b2c72b.up.railway.app
+- **Pitch script:** See [DEMO.md](DEMO.md) for the timed 5-minute walkthrough.
 
-- Browse campus finds by keyword and category, with countdowns and quick bids for flash auctions.
-- Post a flash auction, normal auction, fixed-price item, or free Pass-it-on listing with a photo.
-- Open an auction from its QR code, bid live and get an on-screen outbid alert. A bid in the final 10 seconds adds 10 seconds.
-- Win, buy or reserve an item. Trade partners can see each other’s LINE ID and choose a public drop-off point on the seller’s campus.
-- Review listings, bids, wins and your KBU Coins ledger. See campus reuse estimates and the demo community fund.
+---
 
-## Run the demo
+## Features
 
-From PowerShell in `C:\dev\kbu-market` with Docker running in WSL2 Ubuntu:
+- **Marketplace & Search:** eBay-style browse experience in KBU orange and white, with keyword search, category tabs, campus/sale-type/price (`฿`) filters, watchlist hearts, and Thai baht (`฿`) pricing.
+- **Four Campus Sale Formats:**
+  - **Flash Auction** (1–5 minutes, starts at ฿1, `+฿5`/`+฿10` quick bids, 10-second anti-snipe extension)
+  - **Standard Auction** (custom starting price, minimum step, and Bangkok end time)
+  - **Buy It Now** (instant fixed-price purchase)
+  - **Pass It On** (free student-to-student giveaway reservation)
+- **Live Auction Rooms & Judge Quick-Join:** Real-time bid updates via Server-Sent Events (SSE) with automatic polling fallback, outbid alerts, **Scan to bid** QR codes, and one-tap **Join as guest judge** (creates a verified demo account with 2,000 demo KBU Coins and returns straight to the room).
+- **Safe Campus Handover & Trade Chat:** Once an item settles, buyer and seller can choose a **public campus drop-off point**, set a **pickup time** (with quick campus time presets), view each other’s optional **LINE ID**, and coordinate directly in a **private seller–buyer trade chat**.
+- **KBU Email & Role Registration:** Students (`@ms.kbu.ac.th`) automatically derive their 12-digit Student ID from their email (`u670000000000@ms.kbu.ac.th` → `670000000000`); Professors (`@kbu.ac.th`) register without a Student ID. Faculty selection is backed by a single Thai/English config in `lib/faculties.ts`, and LINE ID is optional (shown on seller profiles only to signed-in users).
+- **Bilingual Thai / English (`ไทย` / `EN`):** Lightweight dictionary-based i18n with a header language switcher (default Thai, saved in cookie + `localStorage`).
+- **Profile & Mock KBU Coins Wallet:** Student/professor details, KBU Verified badge, wallet balance (available vs. held in active bids), mock ledger transactions, and **My listings / My bids / My wins** tabs.
+- **Community Impact Dashboard:** Tracks items reused, estimated kg of waste diverted, estimated CO₂e avoided, Romklao vs. Pattanakarn totals, and a **10% community fund estimate** from settled auctions (clearly labeled *Demo data*).
+- **Admin Moderation (`/admin`):** Server-guarded admin dashboard (restricted to configured admin accounts only; non-admins are redirected and receive `403` from `/api/admin/*`) with marketplace totals, user Verify/Unverify toggles, and End Auction Now / Remove listing controls.
+- **Phone Photo Uploads:** Accepts **JPEG, PNG, and WebP** up to 10 MB, resized and normalized to JPEG with `sharp` and persisted on a mounted volume.
+
+---
+
+## Screenshots
+
+### Marketplace Browse & Filters
+![KBU Market browse feed](docs/screenshots/marketplace.png)
+
+### Community Impact Dashboard
+![KBU Market community impact dashboard](docs/screenshots/impact.png)
+
+---
+
+## Demo Accounts
+
+When `DEMO_LOGIN` is enabled (default for demo environments), anyone can test multi-user bidding immediately from `/signup` or any live auction room:
+
+| Account | Role | Campus | Faculty | Starting Wallet |
+| --- | --- | --- | --- | ---: |
+| **Join as guest judge** (one-tap) | Student (Demo) | Romklao | Other | 2,000 KBU Coins |
+| **Mali S.** (`demo-mali`) | Student (Demo) | Romklao | Engineering | 2,000 KBU Coins |
+| **Niran P.** (`demo-niran`) | Student (Demo) | Pattanakarn | Business Administration | 2,000 KBU Coins |
+| **Pim T.** (`demo-pim`) | Student (Demo) | Romklao | Architecture | 2,000 KBU Coins |
+
+Or register your own account with any `@ms.kbu.ac.th` (`u` + 12 digits) or `@kbu.ac.th` email.
+
+---
+
+## Run with Docker Compose
+
+From `C:\dev\kbu-market` (or your checkout directory) with Docker installed:
 
 ```powershell
 Copy-Item .env.example .env   # First run only
-wsl docker compose up -d --build --wait
-wsl docker compose logs tunnel
+docker compose up -d --build --wait
 ```
 
-Open the latest `https://…trycloudflare.com` URL from the tunnel logs on each phone. The local app listens at `http://localhost:3000` within WSL. Cloudflare Quick Tunnels use the room’s short-polling path for live updates. The public URL changes on tunnel restart. [Cloudflare Quick Tunnel docs](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+- Local app: `http://localhost:3000`
+- Health check: `GET /api/health`
+- Public phone demo URL (via included `cloudflared` quick tunnel):
+  ```powershell
+  docker compose logs tunnel
+  ```
 
-If WSL on this PC stops the Docker daemon while idle, keep a PowerShell terminal running `wsl docker compose logs -f app tunnel` from the repo during the demo, or run `wsl docker compose up --build` in the foreground.
+On startup, the container runs `prisma migrate deploy` and seeds sample data **only when the `Item` table is empty** (existing listings, users, and uploaded photos in named volumes are never wiped).
 
-The app waits for PostgreSQL, runs `prisma migrate deploy`, and seeds a new database. Database rows and uploaded JPEGs are stored in named volumes. To refresh the flash demo timers without resetting wallets or deleting student listings:
+### Local Development (without Docker for Next.js)
 
-```powershell
-wsl docker compose exec -e FORCE_RESEED=1 app npx prisma db seed
-```
-
-Old, untouched seed listings are closed on refresh. Listings with bids placed during the demo remain available until their auction ends. To stop the demo while preserving volumes, run `wsl docker compose down`.
-
-## Local development
-
-Use Node.js 22 or newer. Copy `.env.example` to `.env`. Run the commands in an environment that can reach the Compose database over its published loopback port. If Windows cannot reach the WSL database, run Node and npm from Ubuntu with its own dependencies installed. Use a checkout in the Ubuntu filesystem when alternating between Windows and Linux installs.
+Requires **Node.js 22+**:
 
 ```sh
 docker compose up -d --wait db
@@ -44,54 +82,30 @@ npx prisma db seed
 npm run dev
 ```
 
-If running npm from PowerShell with WSL localhost forwarding, use `wsl docker compose up -d --wait db` for the first command. Run `npm run build` to check the production bundle.
+---
 
-## Demo script
+## Tech Stack
 
-1. Refresh the seed just before presenting. Open the tunnel in two separate browsers. Join as **Mali S.** in one and **Pim T.** in the other.
-2. As Mali, post a one-minute flash auction with a photo. Select **Scan to bid** and open the QR code on a second phone. Join as **Pim T.** and bid. In a third browser, join as **Niran P.** and outbid Pim in the final 10 seconds. Show the extension and outbid alert.
-3. Let the timer expire. Compare the winner and seller screens. The winner’s mock wallet is debited once and the seller is credited once. Choose a campus drop-off point and check that it appears for the other trade partner.
-4. Open Profile to show the wallet ledger. Open Impact to show the new trade in the campus reuse totals.
-
-## Tech choices
-
-| Choice | Why |
+| Layer | Technology |
 | --- | --- |
-| Next.js App Router + TypeScript | Server-rendered listings with small client interactions. A standalone Node build runs identically in Compose and on a container host. |
-| Tailwind + shadcn tokens and components | A high-contrast orange theme, shared controls, and mobile navigation and action bars. |
-| PostgreSQL 17 + Prisma | One authoritative database for listings and coin balances. Transactions and a database lock serialize competing offers and settle winners exactly once. |
-| SSE + polling | SSE invalidates the room immediately on a direct connection. Polling catches up after interruptions, across replicas, and on Cloudflare Quick Tunnels. |
-| JPEG uploads on a volume | Phone photos are resized to 800 px on the client and normalized again on the server. A volume persists them across container restarts. |
-| Docker Compose + Cloudflare | One command starts app, database and public demo access, without requiring a Cloudflare account. |
+| Framework | Next.js 16 (App Router, standalone output), React 19, TypeScript |
+| Styling & Icons | Tailwind CSS v4, shadcn-style UI primitives, `lucide-react` |
+| Database & ORM | PostgreSQL 17, Prisma 6 (serialized advisory locks for atomic bids & settlement) |
+| Real-time | Server-Sent Events (SSE) + automatic polling fallback |
+| Image Processing | Client canvas pre-resize + server-side `sharp` (JPEG, PNG, WebP → JPEG) |
+| QR Codes | `qrcode-generator` SVG rendering |
+| Deployment | Multi-stage Docker build, Docker Compose, Railway + Cloudflare Quick Tunnel |
 
-## What’s mocked
+---
 
-- **KBU verification** checks for a unique 10–13-digit student ID. This is a demo gate. Use sample IDs and LINE IDs when presenting.
-- **KBU Coins** start at 2,000. Auction wins and fixed-price purchases transfer coins inside the demo ledger. They have no cash value. Payments are simulated.
-- **Credit score** and any payment confirmation are demo signals. No credit bureau or payment provider is involved.
-- **Impact** uses sales and free reservations in the database. The display is labeled demo data. The fund is 10% of settled auction prices and is displayed as an estimate.
+## What’s Mocked (Demo Prototype)
 
-| Category | Waste kg/item | CO₂e kg/item |
-| --- | ---: | ---: |
-| Books | 0.6 | 1.2 |
-| Uniforms | 0.5 | 3.0 |
-| Calculators | 0.2 | 2.5 |
-| Electronics | 0.8 | 8.0 |
-| Dorm & furniture | 5.0 | 12.0 |
-| Tools & model-making | 0.7 | 3.5 |
-| Other | 0.4 | 1.0 |
+- **KBU Coins Wallet:** Users start with 2,000 simulated KBU Coins (no cash value; listings display prices in Thai baht `฿` for familiarity while demo balances settle in KBU Coins).
+- **KBU Email Check:** Validates `@ms.kbu.ac.th` / `@kbu.ac.th` format locally rather than KBU SSO. Set `DEMO_LOGIN=0` and `DEMO_SEED=0` for a clean pilot.
+- **Impact Estimates:** Uses illustrative per-category waste and CO₂e factors and a simulated 10% auction community fund; all dashboards are clearly labeled **Demo data**.
 
-## Limitations and next steps
+---
 
-The prototype uses one browser session per signup and a mock verification rule. Demo users have a one-tap sign-in. Deployment for the university would need KBU SSO and verified student eligibility. Use `DEMO_LOGIN=0` and `DEMO_SEED=0` for an empty pilot environment.
+## AI Tools Used
 
-Auctions settle when an app read encounters the deadline. A scheduled settlement worker, push notifications, real payments and institutional moderation are next steps. Images are local to one app volume. Move to object storage and shared event delivery before running multiple replicas. The impact factors are illustrative. Validate them against campus reuse data before reporting actual savings.
-
-## Railway or Render backup
-
-- **Railway** — Deploy this repo’s Dockerfile, add Postgres, and pass its private `DATABASE_URL` to the app. Generate a public domain. Attach a volume at `/app/uploads` for persistent photos and use `/api/health` as the health path. [Railway Dockerfiles](https://docs.railway.com/builds/dockerfiles)
-- **Render** — Create a Docker web service and Render Postgres in the same region. Set `DATABASE_URL` to the internal database URL. The image reads the platform’s `PORT`. Attach a persistent disk with a writable mount and set `UPLOAD_DIR` to that path. Set the health-check path to `/api/health`. [Render Docker](https://render.com/docs/docker), [Render persistent disks](https://render.com/docs/disks)
-
-## Screenshots
-
-Marketplace, bidding room and winner screen screenshots go here.
+Built with AI-assisted engineering workflows (**Google Antigravity / Gemini** and **OpenAI Codex**) for architecture design, full-stack TypeScript/Next.js/Prisma implementation, bilingual TH/EN localization, responsive mobile QA at 390px, and deployment hardening. All code was reviewed, built (`npm run build`), and verified against a live PostgreSQL database before pushing.

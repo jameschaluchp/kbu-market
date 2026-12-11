@@ -8,7 +8,7 @@ import { listingForm, saveListingPhoto } from "@/lib/uploads";
 
 function wholeNumber(value: string) {
   if (!/^\d{1,7}$/.test(value) || Number(value) < 1 || Number(value) > 1_000_000) {
-    throw new MarketError("Enter a whole coin amount from 1 to 1,000,000.", 400);
+    throw new MarketError("Enter a whole amount from ฿1 to ฿1,000,000.", 400);
   }
   return Number(value);
 }

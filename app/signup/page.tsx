@@ -1,47 +1,87 @@
+import { BadgeCheck, MapPin, Wallet } from "lucide-react";
+import { AuthForms } from "@/components/auth-forms";
+import { ICON_STROKE } from "@/components/icons";
+import { KbuLogo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { campuses } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
+import { getMessages } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale-server";
 import { safeReturn } from "@/lib/session";
 
-const errors: Record<string, string> = {
-  invalid: "Enter a name, faculty, campus, LINE ID and a student ID with 10–13 digits.",
-  duplicate: "That student ID is already registered. Use the browser where you joined.",
-  unavailable: "This demo account is unavailable.",
-};
-
-export default async function Signup({ searchParams }: { searchParams: Promise<{ returnTo?: string; error?: string }> }) {
-  const params = await searchParams;
+export default async function Signup({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string; error?: string; mode?: string }>;
+}) {
+  const [params, locale] = await Promise.all([searchParams, getLocale()]);
+  const t = getMessages(locale);
   const returnTo = safeReturn(params.returnTo);
-  const demos = process.env.DEMO_LOGIN === "1" ? await prisma.user.findMany({
-    where: { isDemo: true }, select: { id: true, name: true, campus: true }, orderBy: { name: "asc" },
+  const initialMode = params.mode === "login" ? "login" : "register";
+  const demoEnabled = process.env.DEMO_LOGIN !== "0";
+  const demos = demoEnabled ? await prisma.user.findMany({
+    where: { isDemo: true, id: { startsWith: "demo-" } },
+    select: { id: true, name: true, campus: true },
+    orderBy: { name: "asc" },
   }) : [];
-  return <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-[1.5fr_1fr]">
-    <section className="panel space-y-5 p-5 sm:p-7">
-      <div className="space-y-2">
 
-        <h1>Create a KBU Market account</h1>
-        <p className="text-sm text-muted-foreground">Use your KBU student ID to join. This demo checks the ID format and gives you 2,000 demo KBU Coins.</p>
-      </div>
-      {params.error && errors[params.error] && <p role="alert" className="text-sm font-bold text-destructive">{errors[params.error]}</p>}
-      <form action="/api/session" method="post" className="grid gap-4">
-        <input type="hidden" name="returnTo" value={returnTo} />
-        <label>Name<input name="name" autoComplete="name" required maxLength={60} /></label>
-        <label>Student ID<input name="studentId" required inputMode="numeric" pattern="[0-9]{10,13}" maxLength={13} placeholder="10–13 digits" /></label>
-        <label>Faculty<input name="faculty" autoComplete="organization" required maxLength={70} placeholder="e.g. Engineering" /></label>
-        <label>Campus<select name="campus">{Object.entries(campuses).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
-        <label>LINE ID<input name="lineId" required maxLength={40} placeholder="Visible to your trade partner after a sale" /></label>
-        <Button type="submit">Create account</Button>
-      </form>
-    </section>
-    {!!demos.length && <section className="panel h-fit space-y-3 p-5">
-      <Badge>Demo data</Badge><h2>Sign in with a demo account</h2>
+  return (
+    <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-[1.5fr_1fr]">
+      <section className="panel space-y-5 p-5 sm:p-7">
+        <div className="space-y-3">
+          <KbuLogo size={36} showTagline />
+          <h1>{t.auth.accountTitle}</h1>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+              {t.auth.emailHint}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+              {t.auth.walletHint}
+            </span>
+          </p>
+        </div>
+        <AuthForms
+          returnTo={returnTo}
+          initialMode={initialMode}
+          errorMessage={params.error ? t.auth.errors[params.error] : undefined}
+          locale={locale}
+        />
+      </section>
 
-      {demos.map(demo => <form key={demo.id} method="post" action="/api/session">
-        <input type="hidden" name="returnTo" value={returnTo} />
-        <input type="hidden" name="demoId" value={demo.id} />
-        <Button variant="outline" type="submit" className="w-full justify-between">{demo.name}<span className="text-xs text-muted-foreground">{campuses[demo.campus]}</span></Button>
-      </form>)}
-    </section>}
-  </div>;
+      {demoEnabled && (
+        <section className="h-fit space-y-4 rounded-2xl bg-[#fff7f2] p-5">
+          <Badge className="bg-white/90 text-[#7c3413]">{t.auth.demoBadge}</Badge>
+          <h2>{t.auth.quickDemoTitle}</h2>
+          <form method="post" action="/api/session">
+            <input type="hidden" name="returnTo" value={returnTo} />
+            <input type="hidden" name="guestJudge" value="1" />
+            <Button type="submit" className="w-full">
+              <BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden />
+              {t.auth.joinGuestJudge}
+            </Button>
+          </form>
+          {!!demos.length && (
+            <div className="space-y-1.5 border-t border-primary/15 pt-3">
+              <p className="text-xs text-muted-foreground">{t.auth.orPreset}</p>
+              {demos.map(demo => (
+                <form key={demo.id} method="post" action="/api/session">
+                  <input type="hidden" name="returnTo" value={returnTo} />
+                  <input type="hidden" name="demoId" value={demo.id} />
+                  <Button variant="ghost" type="submit" className="w-full justify-between bg-white/75 text-foreground hover:bg-white">
+                    <span>{demo.name}</span>
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                      <MapPin size={15} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+                      {t.campuses[demo.campus]}
+                    </span>
+                  </Button>
+                </form>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
 }

@@ -3,18 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Clock, MapPin } from "lucide-react";
 import type { Campus, Category, SaleType } from "@prisma/client";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { campuses, coins } from "@/lib/catalog";
+import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
+import { useLanguage } from "@/components/language-provider";
+import { Button } from "@/components/ui/button";
+import { baht } from "@/lib/catalog";
+import { facultyLabel } from "@/lib/faculties";
 import { remaining, useTime } from "./countdown";
 import { ListingPhoto } from "./listing-photo";
-
-const saleLabels = {
-  FLASH_AUCTION: "Flash auction",
-  AUCTION: "Auction",
-  BUY_NOW: "Buy It Now",
-  PASS_IT_ON: "Pass it on",
-};
 
 export type FeedItem = {
   id: string; title: string; category: Category; campus: Campus; faculty: string; endsAt: string | null;
@@ -41,12 +38,15 @@ export function Feed({ items, serverTime, signedIn }: { items: FeedItem[]; serve
 
 function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number; eager: boolean; signedIn: boolean }) {
   const router = useRouter();
+  const { locale, t } = useLanguage();
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const href = "/items/" + item.id;
   const flash = item.saleType === "FLASH_AUCTION";
   const timeLeft = item.endsAt ? Date.parse(item.endsAt) - now : null;
   const endingSoon = timeLeft !== null && timeLeft > 0 && timeLeft <= 15 * 60_000;
+  const facultyText = facultyLabel(item.faculty, locale);
+  const locationText = `${t.campuses[item.campus]} · ${facultyText}`;
 
   async function bid(increment: 5 | 10) {
     setPending(true);
@@ -69,31 +69,39 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
   }
 
   return <article className="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] content-start items-start gap-3 py-3 md:grid-cols-1 md:gap-2 md:py-0">
-    <Link href={href} aria-label={"View " + item.title} tabIndex={-1} className="block aspect-square w-full overflow-hidden rounded-md border border-border bg-muted">
-      <ListingPhoto url={item.photoUrl} category={item.category} eager={eager} />
-    </Link>
+    <div className="relative aspect-square w-full overflow-hidden rounded-md border border-border bg-muted">
+      <Link href={href} aria-label={"View " + item.title} tabIndex={-1} className="block size-full">
+        <ListingPhoto url={item.photoUrl} category={item.category} alt={item.title} eager={eager} />
+      </Link>
+    </div>
     <div className="min-w-0 space-y-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-        <span>{saleLabels[item.saleType]}</span>
-        {endingSoon && <span className="border-l border-border pl-2 font-semibold text-[#a33c13]">Ending soon</span>}
+        <span className="inline-flex items-center gap-1">
+          <SaleTypeIcon saleType={item.saleType} size={16} />
+          {t.saleTypes[item.saleType]}
+        </span>
+        {endingSoon && <span className="border-l border-border pl-2 font-semibold text-primary">{t.feed.endingSoonBadge}</span>}
       </div>
       <Link href={href} className="line-clamp-2 break-words text-sm font-medium leading-snug hover:underline md:text-base">{item.title}</Link>
       <p className="text-xl leading-tight font-bold tabular-nums md:text-[1.375rem]">
-        {item.saleType === "PASS_IT_ON" ? "Free" : <>{coins(item.price)} <span className="text-xs font-normal text-muted-foreground">{item.price === 1 ? "coin" : "coins"}</span></>}
+        {item.saleType === "PASS_IT_ON" ? t.feed.free : baht(item.price)}
       </p>
-      {item.endsAt && <p className="text-xs text-muted-foreground tabular-nums">
-        {item.bidCount} {item.bidCount === 1 ? "bid" : "bids"} · {timeLeft && timeLeft > 0 ? remaining(item.endsAt, now) + " left" : "Ended"}
+      {item.endsAt && <p className="inline-flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground tabular-nums">
+        <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className={"shrink-0 " + (endingSoon ? "text-primary" : "text-muted-foreground")} />
+        <span>{t.feed.bidCount(item.bidCount)}</span>
+        <span aria-hidden>·</span>
+        <span>{timeLeft && timeLeft > 0 ? `${remaining(item.endsAt, now)} ${t.feed.left}` : t.feed.ended}</span>
       </p>}
-      <p className="truncate text-xs text-muted-foreground" title={campuses[item.campus] + " · " + item.faculty}>
-        {campuses[item.campus]} · {item.faculty}
+      <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground" title={locationText}>
+        <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-muted-foreground" />
+        <span className="truncate">{locationText}</span>
       </p>
-      {item.isDemo && <p className="text-xs text-muted-foreground">Demo data</p>}
-      {flash && !item.own && timeLeft !== null && timeLeft > 0 && (signedIn
-        ? <div className="flex flex-wrap gap-1.5 pt-1">
-          <Button disabled={pending} onClick={() => bid(5)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus 5 on " + item.title}>+5 coins</Button>
-          <Button disabled={pending} onClick={() => bid(10)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus 10 on " + item.title}>+10 coins</Button>
+      {flash && !item.own && signedIn && timeLeft !== null && timeLeft > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          <Button disabled={pending} onClick={() => bid(5)} variant="soft" className="min-h-8 rounded-full px-3 text-xs" aria-label={"Bid plus ฿5 on " + item.title}>+฿5</Button>
+          <Button disabled={pending} onClick={() => bid(10)} variant="soft" className="min-h-8 rounded-full px-3 text-xs" aria-label={"Bid plus ฿10 on " + item.title}>+฿10</Button>
         </div>
-        : <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ variant: "outline", className: "mt-1 min-h-8 px-2 text-xs" })}>Sign in to bid</Link>)}
+      )}
       {notice && <p role="status" className={"text-xs " + (notice.error ? "text-destructive" : "text-foreground")}>{notice.text}</p>}
     </div>
   </article>;
