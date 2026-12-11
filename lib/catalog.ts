@@ -19,3 +19,7 @@ export const LATE_BID_EXTENSION_SECONDS = 10;
 export function coins(amount: number) {
   return amount.toLocaleString("en-TH");
 }
+
+export function baht(amount: number) {
+  return "฿" + amount.toLocaleString("en-TH");
+}

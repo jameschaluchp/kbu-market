@@ -107,17 +107,17 @@ export function PostForm() {
         {Object.entries(saleTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       {type === "FLASH_AUCTION" && <>
-        <p className="text-sm text-muted-foreground">Starts at 1 coin. Bidders can raise the price in steps of at least 5 coins.</p>
+        <p className="text-sm text-muted-foreground">Starts at ฿1. Bidders can raise the price in steps of at least ฿5.</p>
         <label><span className="inline-flex items-center gap-1.5"><Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" /> Duration</span><select name="minutes" defaultValue="3">
           {[1, 2, 3, 4, 5].map(minutes => <option key={minutes} value={minutes}>{minutes} {minutes === 1 ? "minute" : "minutes"}</option>)}
         </select></label>
       </>}
       {(type === "AUCTION" || type === "BUY_NOW") &&
-        <label>{type === "AUCTION" ? "Starting price" : "Fixed price"} in coins
-          <input name="startPrice" type="number" step="1" min="1" max="1000000" inputMode="numeric" required />
+        <label>{type === "AUCTION" ? "Starting price (฿)" : "Fixed price (฿)"}
+          <input name="startPrice" type="number" step="1" min="1" max="1000000" inputMode="numeric" required placeholder="e.g. 120" />
         </label>}
       {type === "AUCTION" && <>
-        <label>Minimum raise in coins<input name="minStep" type="number" step="1" min="1" max="1000000" inputMode="numeric" required defaultValue={5} /></label>
+        <label>Minimum raise (฿)<input name="minStep" type="number" step="1" min="1" max="1000000" inputMode="numeric" required defaultValue={5} /></label>
         <label>End time (Bangkok time)<input name="endsAt" type="datetime-local" required /></label>
       </>}
       {type === "PASS_IT_ON" && <p className="text-sm text-muted-foreground">The first student to reserve this item gets it for free.</p>}

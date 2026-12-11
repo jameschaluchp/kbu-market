@@ -26,9 +26,9 @@ export function BrowseFilterForm({ filters }: { filters: BrowseFilters }) {
       </select>
     </label>
     <fieldset className="grid grid-cols-2 gap-2">
-      <legend className="mb-1.5 text-sm font-medium">Price in coins</legend>
-      <input aria-label="Minimum price" name="min" type="number" inputMode="numeric" min={0} max={1_000_000} placeholder="Min" defaultValue={filters.min} />
-      <input aria-label="Maximum price" name="max" type="number" inputMode="numeric" min={0} max={1_000_000} placeholder="Max" defaultValue={filters.max} />
+      <legend className="mb-1.5 text-sm font-medium">Price (฿)</legend>
+      <input aria-label="Minimum price in baht" name="min" type="number" inputMode="numeric" min={0} max={1_000_000} placeholder="Min ฿" defaultValue={filters.min} />
+      <input aria-label="Maximum price in baht" name="max" type="number" inputMode="numeric" min={0} max={1_000_000} placeholder="Max ฿" defaultValue={filters.max} />
     </fieldset>
     <div className="flex items-center gap-3">
       <Button type="submit" variant="outline">Apply filters</Button>

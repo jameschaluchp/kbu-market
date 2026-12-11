@@ -7,7 +7,7 @@ import { BadgeCheck, Bell, Clock, Gavel, Gift, MapPin, ShoppingCart, X, Zap } fr
 import { CategoryIcon, ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { campuses, categories, coins, conditions, dropOffPoints, LATE_BID_EXTENSION_SECONDS, saleTypes } from "@/lib/catalog";
+import { baht, campuses, categories, conditions, dropOffPoints, LATE_BID_EXTENSION_SECONDS, saleTypes } from "@/lib/catalog";
 import type { Offer } from "@/lib/market";
 import type { Room } from "@/lib/room";
 import { remaining, useTime } from "./countdown";
@@ -155,7 +155,7 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
             <div>
               <p className="text-sm text-muted-foreground">{room.status === "SOLD" ? "Final price" : auction ? room.bidCount ? "Current bid" : "Starting bid" : "Price"}</p>
               <p className="mt-0.5 text-3xl leading-tight font-bold tabular-nums">
-                {room.price === 0 ? "Free" : <>{coins(room.price)} <span className="text-sm font-normal text-muted-foreground">{room.price === 1 ? "coin" : "coins"}</span></>}
+                {room.price === 0 ? "Free" : baht(room.price)}
               </p>
             </div>
             {auction && <div className="text-right text-sm text-muted-foreground">
@@ -177,8 +177,8 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
               </Link>
               : auction ? <>
                 <form onSubmit={bid} className="flex items-end gap-2">
-                  <label className="min-w-0 flex-1">Bid amount <span className="sr-only">in KBU Coins</span>
-                    <input name="amount" type="number" inputMode="numeric" min={room.minimum} max={1_000_000} required placeholder={String(room.minimum)} />
+                  <label className="min-w-0 flex-1">Bid amount (฿)
+                    <input name="amount" type="number" inputMode="numeric" min={room.minimum} max={1_000_000} required placeholder={`฿${room.minimum}`} />
                   </label>
                   <Button type="submit" disabled={pending}>
                     {room.saleType === "FLASH_AUCTION" ? <Zap size={16} strokeWidth={ICON_STROKE} aria-hidden /> : <Gavel size={16} strokeWidth={ICON_STROKE} aria-hidden />}
@@ -186,8 +186,8 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
                   </Button>
                 </form>
                 {room.saleType === "FLASH_AUCTION" && <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+5 coins</Button>
-                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+10 coins</Button>
+                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+฿5</Button>
+                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+฿10</Button>
                 </div>}
               </> : <Button className="w-full" disabled={pending} onClick={() => submit("/offer", { kind: room.saleType === "BUY_NOW" ? "buy" : "reserve" })}>
                 {room.saleType === "BUY_NOW" ? (
@@ -257,14 +257,14 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
             <p className="break-words font-medium">{entry.name}{entry.yours ? " (you)" : ""}</p>
             <p className="text-xs text-muted-foreground">{date.format(new Date(entry.createdAt))}{index === 0 ? " · Highest bid" : ""}</p>
           </div>
-          <span className="shrink-0 font-semibold">{coins(entry.amount)} coins</span>
+          <span className="shrink-0 font-semibold tabular-nums">{baht(entry.amount)}</span>
         </li>)}
       </ol> : <p className="text-sm text-muted-foreground">No bids yet.</p>}
     </section>}
 
     {outbid && <div role="alert" className="panel fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-center gap-3 border-l-4 border-l-primary p-3 shadow-sm">
       <Bell size={18} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
-      <div className="flex-1 text-sm"><strong>You’ve been outbid.</strong><p>The current bid is {coins(room.price)} coins.</p></div>
+      <div className="flex-1 text-sm"><strong>You’ve been outbid.</strong><p>The current bid is {baht(room.price)}.</p></div>
       <button className="grid size-10 place-items-center rounded-md hover:bg-muted" aria-label="Dismiss notification" onClick={() => setOutbid(false)}><X size={18} strokeWidth={ICON_STROKE} aria-hidden /></button>
     </div>}
   </div>;

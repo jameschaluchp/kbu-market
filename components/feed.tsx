@@ -7,7 +7,7 @@ import { Clock, MapPin } from "lucide-react";
 import type { Campus, Category, SaleType } from "@prisma/client";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { campuses, coins } from "@/lib/catalog";
+import { baht, campuses } from "@/lib/catalog";
 import { remaining, useTime } from "./countdown";
 import { ListingPhoto } from "./listing-photo";
 
@@ -84,7 +84,7 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
       </div>
       <Link href={href} className="line-clamp-2 break-words text-sm font-medium leading-snug hover:underline md:text-base">{item.title}</Link>
       <p className="text-xl leading-tight font-bold tabular-nums md:text-[1.375rem]">
-        {item.saleType === "PASS_IT_ON" ? "Free" : <>{coins(item.price)} <span className="text-xs font-normal text-muted-foreground">{item.price === 1 ? "coin" : "coins"}</span></>}
+        {item.saleType === "PASS_IT_ON" ? "Free" : baht(item.price)}
       </p>
       {item.endsAt && <p className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
         <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className={endingSoon ? "text-primary" : "text-muted-foreground"} />
@@ -97,8 +97,8 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
       {item.isDemo && <p className="text-xs text-muted-foreground">Demo data</p>}
       {flash && !item.own && timeLeft !== null && timeLeft > 0 && (signedIn
         ? <div className="flex flex-wrap gap-1.5 pt-1">
-          <Button disabled={pending} onClick={() => bid(5)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus 5 on " + item.title}>+5 coins</Button>
-          <Button disabled={pending} onClick={() => bid(10)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus 10 on " + item.title}>+10 coins</Button>
+          <Button disabled={pending} onClick={() => bid(5)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus ฿5 on " + item.title}>+฿5</Button>
+          <Button disabled={pending} onClick={() => bid(10)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus ฿10 on " + item.title}>+฿10</Button>
         </div>
         : <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ variant: "outline", className: "mt-1 min-h-8 px-2 text-xs" })}>Sign in to bid</Link>)}
       {notice && <p role="status" className={"text-xs " + (notice.error ? "text-destructive" : "text-foreground")}>{notice.text}</p>}

@@ -1,7 +1,7 @@
 import { MapPin, Wallet } from "lucide-react";
 import type { Campus, Category } from "@prisma/client";
 import { CategoryIcon, ICON_STROKE } from "@/components/icons";
-import { campuses, categories, coins } from "@/lib/catalog";
+import { baht, campuses, categories } from "@/lib/catalog";
 import { COMMUNITY_FUND_RATE, IMPACT_FACTORS } from "./factors";
 
 export interface CampusStat {
@@ -76,7 +76,7 @@ export function ImpactBreakdown({
             About the {fundPercent}% community fund
           </p>
           <p className="mt-1.5">
-            The mock community fund is calculated as {fundPercent}% of settled auction and flash-auction totals ({coins(auctionTotalCoins)} coins so far). KBU Coins remain in student demo wallets with no real-money fee deducted.
+            The mock community fund is calculated as {fundPercent}% of settled auction and flash-auction totals ({baht(auctionTotalCoins)} so far). Demo trades settle via student KBU Coins wallets with no real-money fee deducted.
           </p>
         </div>
       </section>

@@ -7,7 +7,7 @@ import type { Campus, ItemStatus, SaleType } from "@prisma/client";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { campuses, coins, saleTypes } from "@/lib/catalog";
+import { baht, campuses, saleTypes } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 export interface ProfileListing {
@@ -180,7 +180,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                             <SaleTypeIcon saleType={item.saleType} size={16} />
                             {saleTypes[item.saleType]} ·{" "}
                             <span className="font-medium text-foreground tabular-nums">
-                              {item.price === 0 ? "Free" : `${coins(item.price)} coins`}
+                              {item.price === 0 ? "Free" : baht(item.price)}
                             </span>
                             {item.bidCount > 0 && ` · ${item.bidCount} ${item.bidCount === 1 ? "bid" : "bids"}`}
                           </p>
@@ -241,10 +241,10 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                         <p className="text-xs text-muted-foreground tabular-nums">
                           Your bid:{" "}
                           <span className="font-medium text-foreground">
-                            {coins(entry.yourBid)} coins
+                            {baht(entry.yourBid)}
                           </span>
                           {entry.currentPrice > entry.yourBid && (
-                            <> · Top bid: {coins(entry.currentPrice)} coins</>
+                            <> · Top bid: {baht(entry.currentPrice)}</>
                           )}
                         </p>
                       </div>
@@ -302,7 +302,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                             <p className="text-xs text-muted-foreground tabular-nums">
                               {saleTypes[item.saleType]} ·{" "}
                               <span className="font-medium text-foreground">
-                                {item.finalPrice > 0 ? `${coins(item.finalPrice)} coins` : "Free"}
+                                {item.finalPrice > 0 ? baht(item.finalPrice) : "Free"}
                               </span>
                             </p>
                           </div>
