@@ -1,0 +1,129 @@
+"use client";
+
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Camera, CirclePlus } from "lucide-react";
+import type { SaleType } from "@prisma/client";
+import { Button } from "@/components/ui/button";
+import { categories, conditions, saleTypes } from "@/lib/catalog";
+
+async function preparePhoto(file: File) {
+  if (file.size > 25_000_000) throw new Error("Choose a photo under 25 MB.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("This browser could not prepare your photo.");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Try a different photo.")), "image/jpeg", 0.84);
+    });
+  } finally {
+    bitmap.close();
+  }
+}
+
+export function PostForm() {
+  const router = useRouter();
+  const [type, setType] = useState<SaleType>("FLASH_AUCTION");
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string }>();
+  const [preparing, setPreparing] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const revision = useRef(0);
+
+  async function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    const current = ++revision.current;
+    setError("");
+    if (photo) URL.revokeObjectURL(photo.url);
+    setPhoto(undefined);
+    if (!file) { setPreparing(false); return; }
+    setPreparing(true);
+    try {
+      const blob = await preparePhoto(file);
+      if (current === revision.current) setPhoto({ blob, url: URL.createObjectURL(blob) });
+    } catch {
+      if (current === revision.current) setError("Couldn’t prepare this photo. Try a JPEG, PNG or WebP under 25 MB.");
+    } finally {
+      if (current === revision.current) setPreparing(false);
+    }
+  }
+
+  async function post(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!photo || pending) return;
+    setError("");
+    setPending(true);
+    const data = new FormData(event.currentTarget);
+    data.set("photo", photo.blob, "item.jpg");
+    try {
+      const response = await fetch("/api/items", { method: "POST", body: data });
+      const body = await response.json();
+      if (response.status === 401) {
+        router.push("/signup?returnTo=%2Fpost");
+        return;
+      }
+      if (!response.ok) { setError(body.error); return; }
+      URL.revokeObjectURL(photo.url);
+      router.push("/items/" + body.id);
+    } catch {
+      setError("Connection interrupted. Check your listings before trying again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <form onSubmit={post} className="space-y-4">
+    <section className="panel space-y-4 p-5 sm:p-6">
+      <h2 className="flex items-center gap-2"><Camera size={19} className="text-primary" aria-hidden /> Photo</h2>
+      {photo && <img src={photo.url} alt="Listing photo preview" className="max-h-64 w-full rounded-xl bg-secondary object-contain" />}
+      <label>Choose one photo<input type="file" accept="image/*" onChange={selectPhoto} disabled={pending} /></label>
+      {preparing && <p role="status" className="text-sm text-muted-foreground">Preparing photo…</p>}
+    </section>
+    <section className="panel grid gap-4 p-5 sm:p-6">
+      <h2>Item details</h2>
+      <label>Title<input name="title" maxLength={90} required placeholder="e.g. Casio scientific calculator" /></label>
+      <label>Description<textarea name="description" maxLength={1600} required rows={4} placeholder="Describe the item and any signs of wear." /></label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label>Category<select name="category" defaultValue="" required>
+          <option value="" disabled>Select a category</option>
+          {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select></label>
+        <label>Condition<select name="condition" defaultValue="GOOD">
+          {Object.entries(conditions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select></label>
+      </div>
+    </section>
+    <section className="panel grid gap-4 p-5 sm:p-6">
+      <h2>How to sell it</h2>
+      <label>Sale type<select name="saleType" value={type} onChange={event => setType(event.target.value as SaleType)}>
+        {Object.entries(saleTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select></label>
+      {type === "FLASH_AUCTION" && <>
+        <p className="text-sm text-muted-foreground">Starts at 1 coin. Bidders can raise the price in steps of at least 5 coins.</p>
+        <label>Duration<select name="minutes" defaultValue="3">
+          {[1, 2, 3, 4, 5].map(minutes => <option key={minutes} value={minutes}>{minutes} {minutes === 1 ? "minute" : "minutes"}</option>)}
+        </select></label>
+      </>}
+      {(type === "AUCTION" || type === "BUY_NOW") &&
+        <label>{type === "AUCTION" ? "Starting price" : "Fixed price"} in coins
+          <input name="startPrice" type="number" step="1" min="1" max="1000000" inputMode="numeric" required />
+        </label>}
+      {type === "AUCTION" && <>
+        <label>Minimum raise in coins<input name="minStep" type="number" step="1" min="1" max="1000000" inputMode="numeric" required defaultValue={5} /></label>
+        <label>End time (Bangkok time)<input name="endsAt" type="datetime-local" required /></label>
+      </>}
+      {type === "PASS_IT_ON" && <p className="text-sm text-muted-foreground">The first student to reserve this item gets it for free.</p>}
+    </section>
+    <div className="action-dock space-y-2">
+      {error && <p role="alert" className="text-sm font-bold text-destructive">{error}</p>}
+      <Button type="submit" className="w-full" disabled={pending || !photo}><CirclePlus size={17} aria-hidden />{pending ? "Publishing…" : "Publish listing"}</Button>
+    </div>
+  </form>;
+}
