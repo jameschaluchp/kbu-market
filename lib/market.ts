@@ -1,6 +1,6 @@
 import { Prisma, type Item, type User } from "@prisma/client";
 import { prisma } from "./db";
-import { dropOffPoints } from "./catalog";
+import { dropOffPoints, LATE_BID_EXTENSION_SECONDS } from "./catalog";
 
 type Transaction = Prisma.TransactionClient;
 
@@ -123,9 +123,18 @@ export async function makeOffer(itemId: string, viewer: User, offer: Offer) {
       : offer.amount;
     if (amount < minimum) throw new MarketError(`The minimum bid is now ${minimum} coins.`);
     if (amount > available) throw new MarketError("You don’t have enough available KBU Coins. Leading bids hold coins until you’re outbid or the auction closes.");
-    if (item.endsAt && item.endsAt <= new Date()) throw new MarketError("This listing has closed.");
-    await tx.bid.create({ data: { itemId, bidderId: viewer.id, amount } });
-    return { message: `Bid placed for ${amount} coins.` };
+    const acceptedAt = new Date();
+    if (!item.endsAt || item.endsAt <= acceptedAt) throw new MarketError("This listing has closed.");
+    const extensionMs = LATE_BID_EXTENSION_SECONDS * 1000;
+    const extended = item.endsAt.getTime() - acceptedAt.getTime() <= extensionMs;
+    await tx.bid.create({ data: { itemId, bidderId: viewer.id, amount, createdAt: acceptedAt } });
+    if (extended) {
+      await tx.item.update({ where: { id: itemId }, data: {
+        endsAt: new Date(item.endsAt.getTime() + extensionMs),
+      } });
+    }
+    const extension = extended ? ` Auction extended by ${LATE_BID_EXTENSION_SECONDS} seconds.` : "";
+    return { message: `Bid placed for ${amount} coins.${extension}` };
   });
 }
 

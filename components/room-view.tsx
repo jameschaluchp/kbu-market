@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Bell, Clock3, MapPin, ShieldCheck, Trophy, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { campuses, categories, coins, conditions, dropOffPoints, saleTypes } from "@/lib/catalog";
+import { campuses, categories, coins, conditions, dropOffPoints, LATE_BID_EXTENSION_SECONDS, saleTypes } from "@/lib/catalog";
 import type { Offer } from "@/lib/market";
 import type { Room } from "@/lib/room";
 import { remaining, useTime } from "./countdown";
@@ -22,6 +22,7 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
   const router = useRouter();
   const latest = useRef(initialRoom);
   const requestNumber = useRef(0);
+  const appliedRequest = useRef(0);
   const id = initialRoom.id;
   const endpoint = "/api/items/" + id;
   const now = useTime(room.serverTime);
@@ -35,7 +36,8 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
       const response = await fetch(endpoint, { cache: "no-store" });
       if (!response.ok) return;
       const next: Room = await response.json();
-      if (request !== requestNumber.current) return;
+      if (request < appliedRequest.current || next.serverTime < latest.current.serverTime) return;
+      appliedRequest.current = request;
       const previous = latest.current;
       latest.current = next;
       if (previous.status === "LIVE" && next.status === "LIVE" && previous.leading && !next.leading && next.price > previous.price) {
@@ -139,6 +141,7 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
               <p className="mt-2 text-2xl leading-none font-extrabold tabular-nums">{remaining(room.endsAt, now)}</p>
             </div>}
           </div>
+          {room.status === "LIVE" && auction && <p className="text-xs text-muted-foreground">A bid in the final {LATE_BID_EXTENSION_SECONDS} seconds adds {LATE_BID_EXTENSION_SECONDS} seconds.</p>}
           {room.status === "LIVE" && room.leading && <Badge className="bg-accent text-accent-foreground">You’re the highest bidder</Badge>}
         </section>
 

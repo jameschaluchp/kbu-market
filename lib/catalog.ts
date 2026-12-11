@@ -14,6 +14,7 @@ export const dropOffPoints = {
 };
 export const STUDENT_ID = /^\d{10,13}$/;
 export const STARTER_COINS = 2000;
+export const LATE_BID_EXTENSION_SECONDS = 10;
 
 export function coins(amount: number) {
   return amount.toLocaleString("en-TH");
