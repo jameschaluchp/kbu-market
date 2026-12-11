@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ChevronDown, Clock, Gift, Zap } from "lucide-react";
+import { ChevronDown, CirclePlus, Clock, Gift, SearchX, Zap } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { ICON_STROKE } from "@/components/icons";
+import { buttonVariants } from "@/components/ui/button";
 import { Feed } from "@/components/feed";
 import { BrowseFilterForm } from "@/components/browse-filters";
 import { DemoBanner } from "@/components/demo-banner";
@@ -78,7 +79,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       </nav>
       {items.some(item => item.isDemo) && <DemoBanner />}
       {items.length ? <Feed items={items} serverTime={Date.now()} signedIn={!!viewer} />
-        : <div className="py-6"><h2>{invalidRange ? "Check the price range" : "No listings match"}</h2><Link href="/" className="mt-2 inline-block text-sm underline">Browse all listings</Link></div>}
+        : <div className="panel mx-auto max-w-md space-y-3 p-6 text-center sm:p-8">
+          <div className="mx-auto grid size-11 place-items-center rounded-full bg-secondary">
+            <SearchX size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+          </div>
+          <div className="space-y-1">
+            <h2>{invalidRange ? "Check your price range" : "No listings match"}</h2>
+            <p className="text-sm text-muted-foreground">
+              {invalidRange
+                ? "The minimum price must be less than or equal to the maximum price."
+                : "Try clearing a filter, searching another keyword, or posting the item yourself."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <Link href="/" className={buttonVariants({ variant: "outline" })}>Clear filters</Link>
+            <Link href="/post" className={buttonVariants()}>
+              <CirclePlus size={16} strokeWidth={ICON_STROKE} aria-hidden />
+              Post an item
+            </Link>
+          </div>
+        </div>}
     </section>
   </div>;
 }

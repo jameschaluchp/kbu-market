@@ -90,6 +90,18 @@ export default async function Impact() {
 
       <DemoBanner message="Illustrative campus reuse estimates and a simulated 10% community fund based on completed demo trades." />
 
+      {itemsReused === 0 && (
+        <section className="panel space-y-2 p-5 text-center sm:p-6">
+          <h2>No completed trades yet</h2>
+          <p className="text-sm text-muted-foreground">
+            Once students finish an auction, Buy It Now sale, or Pass-it-on reservation, campus savings will appear here automatically.
+          </p>
+          <div className="pt-1">
+            <Link href="/" className={buttonVariants()}>Explore live listings</Link>
+          </div>
+        </section>
+      )}
+
       <ImpactMetricCards
         itemsReused={itemsReused}
         wasteSavedKg={wasteSavedKg}
