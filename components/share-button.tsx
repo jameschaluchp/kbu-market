@@ -4,8 +4,10 @@ import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ICON_STROKE } from "@/components/icons";
+import { useLanguage } from "@/components/language-provider";
 
 export function ShareButton({ url, title }: { url: string; title: string }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   async function handleShare() {
@@ -33,12 +35,12 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
       {copied ? (
         <>
           <Check size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-          Copied
+          {t.room.copied}
         </>
       ) : (
         <>
           <Share2 size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
-          Share
+          {t.room.share}
         </>
       )}
     </Button>

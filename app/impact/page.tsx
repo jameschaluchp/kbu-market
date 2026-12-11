@@ -7,6 +7,8 @@ import { COMMUNITY_FUND_RATE, IMPACT_FACTORS } from "@/components/impact/factors
 import { ImpactMetricCards } from "@/components/impact/metric-cards";
 import { campuses, categories } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
+import { getMessages } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale-server";
 import { settleExpired } from "@/lib/market";
 
 export const metadata = { title: "Community impact" };
@@ -14,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Impact() {
   await settleExpired();
-  const [groups, liveCount] = await Promise.all([
+  const [groups, liveCount, locale] = await Promise.all([
     prisma.item.groupBy({
       by: ["category", "campus", "saleType"],
       where: { status: { in: ["SOLD", "RESERVED"] }, winnerId: { not: null } },
@@ -22,7 +24,9 @@ export default async function Impact() {
       _sum: { finalPrice: true },
     }),
     prisma.item.count({ where: { status: "LIVE" } }),
+    getLocale(),
   ]);
+  const t = getMessages(locale);
 
   const campusTotals: Record<Campus, { items: number; wasteKg: number }> = {
     ROMKLAO: { items: 0, wasteKg: 0 },
@@ -82,22 +86,20 @@ export default async function Impact() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="space-y-1.5">
-          <h1>Community impact</h1>
-          <p className="text-sm text-muted-foreground">{liveCount} live {liveCount === 1 ? "listing" : "listings"} across Romklao and Pattanakarn</p>
+          <h1>{t.impact.title}</h1>
+          <p className="text-sm text-muted-foreground">{t.impact.liveListingsSummary(liveCount)}</p>
         </div>
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>Browse listings</Link>
+        <Link href="/" className={buttonVariants({ variant: "outline" })}>{t.impact.browseListings}</Link>
       </header>
 
-      <DemoBanner message="Illustrative campus reuse estimates and a simulated 10% community fund based on completed demo trades." />
+      <DemoBanner locale={locale} message={t.impact.demoMessage} />
 
       {itemsReused === 0 && (
         <section className="panel space-y-2 p-5 text-center sm:p-6">
-          <h2>No completed trades yet</h2>
-          <p className="text-sm text-muted-foreground">
-            Once students finish an auction, Buy It Now sale, or Pass-it-on reservation, campus savings will appear here automatically.
-          </p>
+          <h2>{t.impact.emptyTitle}</h2>
+          <p className="text-sm text-muted-foreground">{t.impact.emptyBody}</p>
           <div className="pt-1">
-            <Link href="/" className={buttonVariants()}>Explore live listings</Link>
+            <Link href="/" className={buttonVariants()}>{t.impact.exploreLive}</Link>
           </div>
         </section>
       )}
@@ -108,6 +110,7 @@ export default async function Impact() {
         co2AvoidedKg={co2AvoidedKg}
         auctionTotalCoins={auctionTotalCoins}
         communityFundCoins={communityFundCoins}
+        locale={locale}
       />
 
       <ImpactBreakdown
@@ -115,6 +118,7 @@ export default async function Impact() {
         auctionTotalCoins={auctionTotalCoins}
         campusStats={campusStats}
         categoryStats={categoryStats}
+        locale={locale}
       />
     </div>
   );

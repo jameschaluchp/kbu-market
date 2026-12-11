@@ -3,6 +3,7 @@ import { ActivityTabs, type ProfileBid, type ProfileListing, type ProfileWin } f
 import { UserInfoCard } from "@/components/profile/user-info-card";
 import { WalletCard, type WalletEntry } from "@/components/profile/wallet-card";
 import { prisma } from "@/lib/db";
+import { getLocale } from "@/lib/locale-server";
 import { settleExpired } from "@/lib/market";
 import { getViewer } from "@/lib/session";
 
@@ -10,7 +11,7 @@ export const metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
 
 export default async function Profile() {
-  const viewer = await getViewer();
+  const [viewer, locale] = await Promise.all([getViewer(), getLocale()]);
   if (!viewer) redirect("/signup?returnTo=%2Fprofile");
   await settleExpired();
 
@@ -139,6 +140,7 @@ export default async function Profile() {
           verified: viewer.verified,
           isDemo: viewer.isDemo,
         }}
+        locale={locale}
       />
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
@@ -146,6 +148,7 @@ export default async function Profile() {
           balance={account.walletBalance}
           heldCoins={heldCoins}
           transactions={transactions}
+          locale={locale}
         />
         <ActivityTabs listings={listings} bids={bids} wins={wins} />
       </div>

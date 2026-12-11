@@ -2,10 +2,11 @@
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import type { SaleType } from "@prisma/client";
+import type { Category, Condition, SaleType } from "@prisma/client";
 import { Camera, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
+import { useLanguage } from "@/components/language-provider";
 import { categories, conditions, saleTypes } from "@/lib/catalog";
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -45,6 +46,7 @@ async function preparePhoto(file: File): Promise<{ blob: Blob; filename: string 
 
 export function PostForm() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [type, setType] = useState<SaleType>("FLASH_AUCTION");
   const [photo, setPhoto] = useState<{ blob: Blob; filename: string; url: string }>();
   const [photoError, setPhotoError] = useState("");
@@ -102,9 +104,9 @@ export function PostForm() {
 
   return <form onSubmit={post} className="space-y-4">
     <section className="panel space-y-4 p-5 sm:p-6">
-      <h2 className="flex items-center gap-2"><Camera size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> Photo</h2>
+      <h2 className="flex items-center gap-2"><Camera size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> {t.post.photo}</h2>
       {photo && <img src={photo.url} alt="Listing photo preview" className="max-h-64 w-full rounded-md bg-secondary object-contain" />}
-      <label>Choose one photo (JPEG, PNG, or WebP · max 10 MB)
+      <label>{t.post.choosePhoto}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -113,47 +115,47 @@ export function PostForm() {
           className="cursor-pointer py-1.5 text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-foreground hover:file:bg-border/60"
         />
       </label>
-      {preparing && <p role="status" className="text-sm text-muted-foreground">Preparing photo…</p>}
+      {preparing && <p role="status" className="text-sm text-muted-foreground">{t.post.preparing}</p>}
       {photoError && <p role="alert" className="text-sm font-medium text-destructive">{photoError}</p>}
     </section>
     <section className="panel grid gap-4 p-5 sm:p-6">
-      <h2>Item details</h2>
-      <label>Title<input name="title" maxLength={90} required placeholder="e.g. Casio scientific calculator" /></label>
-      <label>Description<textarea name="description" maxLength={1600} required rows={4} placeholder="Describe the item and any signs of wear." /></label>
+      <h2>{t.post.itemDetails}</h2>
+      <label>{t.post.itemTitle}<input name="title" maxLength={90} required placeholder="e.g. Casio scientific calculator" /></label>
+      <label>{t.post.description}<textarea name="description" maxLength={1600} required rows={4} /></label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label>Category<select name="category" defaultValue="" required>
-          <option value="" disabled>Select a category</option>
-          {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <label>{t.post.category}<select name="category" defaultValue="" required>
+          <option value="" disabled>{t.post.selectCategory}</option>
+          {(Object.keys(categories) as Category[]).map(key => <option key={key} value={key}>{t.categories[key]}</option>)}
         </select></label>
-        <label>Condition<select name="condition" defaultValue="GOOD">
-          {Object.entries(conditions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <label>{t.post.condition}<select name="condition" defaultValue="GOOD">
+          {(Object.keys(conditions) as Condition[]).map(key => <option key={key} value={key}>{t.conditions[key]}</option>)}
         </select></label>
       </div>
     </section>
     <section className="panel grid gap-4 p-5 sm:p-6">
-      <h2 className="flex items-center gap-2"><SaleTypeIcon saleType={type} size={18} className="text-primary" /> How to sell it</h2>
-      <label>Sale type<select name="saleType" value={type} onChange={event => setType(event.target.value as SaleType)}>
-        {Object.entries(saleTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      <h2 className="flex items-center gap-2"><SaleTypeIcon saleType={type} size={18} className="text-primary" /> {t.post.howToSell}</h2>
+      <label>{t.post.saleType}<select name="saleType" value={type} onChange={event => setType(event.target.value as SaleType)}>
+        {(Object.keys(saleTypes) as SaleType[]).map(key => <option key={key} value={key}>{t.saleTypes[key]}</option>)}
       </select></label>
       {type === "FLASH_AUCTION" && <>
-        <p className="text-sm text-muted-foreground">Starts at ฿1. Bidders can raise the price in steps of at least ฿5.</p>
-        <label><span className="inline-flex items-center gap-1.5"><Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" /> Duration</span><select name="minutes" defaultValue="3">
-          {[1, 2, 3, 4, 5].map(minutes => <option key={minutes} value={minutes}>{minutes} {minutes === 1 ? "minute" : "minutes"}</option>)}
+        <p className="text-sm text-muted-foreground">{t.post.flashHint}</p>
+        <label><span className="inline-flex items-center gap-1.5"><Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" /> {t.post.duration}</span><select name="minutes" defaultValue="3">
+          {[1, 2, 3, 4, 5].map(minutes => <option key={minutes} value={minutes}>{t.post.minutesLabel(minutes)}</option>)}
         </select></label>
       </>}
       {(type === "AUCTION" || type === "BUY_NOW") &&
-        <label>{type === "AUCTION" ? "Starting price (฿)" : "Fixed price (฿)"}
+        <label>{type === "AUCTION" ? t.post.startingPrice : t.post.fixedPrice}
           <input name="startPrice" type="number" step="1" min="1" max="1000000" inputMode="numeric" required placeholder="e.g. 120" />
         </label>}
       {type === "AUCTION" && <>
-        <label>Minimum raise (฿)<input name="minStep" type="number" step="1" min="1" max="1000000" inputMode="numeric" required defaultValue={5} /></label>
-        <label>End time (Bangkok time)<input name="endsAt" type="datetime-local" required /></label>
+        <label>{t.post.minRaise}<input name="minStep" type="number" step="1" min="1" max="1000000" inputMode="numeric" required defaultValue={5} /></label>
+        <label>{t.post.endTime}<input name="endsAt" type="datetime-local" required /></label>
       </>}
-      {type === "PASS_IT_ON" && <p className="text-sm text-muted-foreground">The first student to reserve this item gets it for free.</p>}
+      {type === "PASS_IT_ON" && <p className="text-sm text-muted-foreground">{t.post.passItOnHint}</p>}
     </section>
     <div className="action-dock space-y-2">
       {error && <p role="alert" className="text-sm font-bold text-destructive">{error}</p>}
-      <Button type="submit" className="w-full" disabled={pending || !photo}>{pending ? "Publishing…" : "Publish listing"}</Button>
+      <Button type="submit" className="w-full" disabled={pending || !photo}>{pending ? t.post.publishing : t.post.publish}</Button>
     </div>
   </form>;
 }

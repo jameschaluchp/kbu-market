@@ -6,9 +6,10 @@ import { useRouter } from "next/navigation";
 import { BadgeCheck, Gavel, Package, Shield, Trash2, Users, Wallet, Zap } from "lucide-react";
 import type { Campus, ItemStatus, SaleType, UserRole } from "@prisma/client";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
+import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { baht, campuses, coins, saleTypes } from "@/lib/catalog";
+import { baht, coins } from "@/lib/catalog";
 import { facultyLabel } from "@/lib/faculties";
 
 export interface AdminTotals {
@@ -53,6 +54,7 @@ export function AdminPanel({
   listings: AdminListingRow[];
 }) {
   const router = useRouter();
+  const { locale, t } = useLanguage();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
 
@@ -68,7 +70,7 @@ export function AdminPanel({
         setNotice({ text: data.error ?? "Failed to update user.", error: true });
         return;
       }
-      setNotice({ text: data.verified ? "User verified." : "User unverified." });
+      setNotice({ text: data.verified ? t.admin.verified : t.admin.unverify });
       router.refresh();
     } catch {
       setNotice({ text: "Network error while updating verification.", error: true });
@@ -99,7 +101,7 @@ export function AdminPanel({
   }
 
   async function removeListing(itemId: string, title: string) {
-    if (!window.confirm(`Remove listing "${title}"? This cannot be undone.`)) return;
+    if (!window.confirm(`${t.admin.remove}: "${title}"?`)) return;
     setBusyId(`remove:${itemId}`);
     setNotice(undefined);
     try {
@@ -111,7 +113,7 @@ export function AdminPanel({
         setNotice({ text: data.error ?? "Could not remove listing.", error: true });
         return;
       }
-      setNotice({ text: `Removed "${title}".` });
+      setNotice({ text: `${t.admin.remove}: "${title}"` });
       router.refresh();
     } catch {
       setNotice({ text: "Network error while removing listing.", error: true });
@@ -121,11 +123,11 @@ export function AdminPanel({
   }
 
   const metricCards = [
-    { label: "Users", value: coins(totals.users), Icon: Users },
-    { label: "Listings", value: coins(totals.listings), Icon: Package },
-    { label: "Live auctions", value: coins(totals.liveAuctions), Icon: Zap, accent: true },
-    { label: "Bids", value: coins(totals.bids), Icon: Gavel },
-    { label: "Coins in circulation", value: coins(totals.coinsInCirculation), Icon: Wallet, accent: true },
+    { label: t.admin.users, value: coins(totals.users), Icon: Users },
+    { label: t.admin.listings, value: coins(totals.listings), Icon: Package },
+    { label: t.admin.liveAuctions, value: coins(totals.liveAuctions), Icon: Zap, accent: true },
+    { label: t.admin.bids, value: coins(totals.bids), Icon: Gavel },
+    { label: t.admin.coinsInCirculation, value: coins(totals.coinsInCirculation), Icon: Wallet, accent: true },
   ];
 
   return (
@@ -134,14 +136,12 @@ export function AdminPanel({
         <div className="space-y-1">
           <h1 className="flex items-center gap-2">
             <Shield size={20} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-            Admin Dashboard
+            {t.admin.title}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage KBU Market users, verification, and active listings.
-          </p>
+          <p className="text-sm text-muted-foreground">{t.admin.subtitle}</p>
         </div>
         <Link href="/" className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground">
-          Back to marketplace
+          {t.admin.backToMarket}
         </Link>
       </header>
 
@@ -158,12 +158,12 @@ export function AdminPanel({
         </p>
       )}
 
-      <section aria-label="Marketplace totals" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <section aria-label={t.admin.title} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {metricCards.map(({ label, value, Icon, accent }) => (
           <article key={label} className="panel grid content-start gap-1.5 p-3.5 sm:p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</h2>
-              <Icon size={17} strokeWidth={ICON_STROKE} aria-hidden className={accent ? "text-primary" : "text-muted-foreground"} />
+              <Icon size={17} strokeWidth={ICON_STROKE} aria-hidden className={accent ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground"} />
             </div>
             <p className="text-2xl font-bold tabular-nums sm:text-3xl">{value}</p>
           </article>
@@ -174,7 +174,7 @@ export function AdminPanel({
         <div className="flex items-center justify-between gap-2 border-b border-border p-4 sm:p-5">
           <h2 id="admin-users-heading" className="flex items-center gap-2">
             <Users size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-            Users ({users.length})
+            {t.admin.users} ({users.length})
           </h2>
         </div>
         <ul className="divide-y divide-border">
@@ -184,23 +184,23 @@ export function AdminPanel({
               <li key={user.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="break-words text-sm font-semibold">{user.name}</p>
-                    <Badge>{user.role === "PROFESSOR" ? "Professor" : "Student"}</Badge>
+                    <p className="line-clamp-2 break-words text-sm font-semibold leading-tight">{user.name}</p>
+                    <Badge>{t.roles[user.role]}</Badge>
                     {user.verified && (
                       <Badge>
                         <BadgeCheck size={14} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-                        Verified
+                        {t.admin.verified}
                       </Badge>
                     )}
-                    {user.isDemo && <Badge>Demo</Badge>}
+                    {user.isDemo && <Badge>{t.admin.demo}</Badge>}
                   </div>
-                  <p className="break-all text-xs text-muted-foreground">
-                    {[user.email, user.studentId ? `ID ${user.studentId}` : null, facultyLabel(user.faculty, "en"), campuses[user.campus]]
+                  <p className="break-all text-xs font-medium text-muted-foreground">
+                    {[user.email, user.studentId ? `ID ${user.studentId}` : null, facultyLabel(user.faculty, locale), t.campuses[user.campus]]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    Wallet: <strong className="text-foreground">{coins(user.walletBalance)} coins</strong>
+                  <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                    {t.admin.walletLabel}: <strong className="font-semibold tabular-nums text-foreground">{coins(user.walletBalance)} {t.nav.coins}</strong>
                   </p>
                 </div>
                 <div className="shrink-0">
@@ -211,7 +211,7 @@ export function AdminPanel({
                     onClick={() => toggleVerify(user.id)}
                     className="min-h-9 w-full px-3 text-xs sm:w-auto"
                   >
-                    {busy ? "Saving…" : user.verified ? "Unverify" : "Verify"}
+                    {busy ? t.admin.saving : user.verified ? t.admin.unverify : t.admin.verify}
                   </Button>
                 </div>
               </li>
@@ -224,7 +224,7 @@ export function AdminPanel({
         <div className="flex items-center justify-between gap-2 border-b border-border p-4 sm:p-5">
           <h2 id="admin-listings-heading" className="flex items-center gap-2">
             <Package size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-            Listings ({listings.length})
+            {t.admin.listings} ({listings.length})
           </h2>
         </div>
         <ul className="divide-y divide-border">
@@ -237,20 +237,20 @@ export function AdminPanel({
               <li key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/items/${item.id}`} className="break-words text-sm font-semibold hover:underline">
+                    <Link href={`/items/${item.id}`} className="line-clamp-2 break-words text-sm font-semibold leading-tight hover:underline sm:text-base">
                       {item.title}
                     </Link>
-                    <Badge>{item.status}</Badge>
+                    <Badge>{t.statuses[item.status]}</Badge>
                   </div>
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-muted-foreground tabular-nums">
                     <span className="inline-flex items-center gap-1">
                       <SaleTypeIcon saleType={item.saleType} size={14} />
-                      {saleTypes[item.saleType]}
+                      {t.saleTypes[item.saleType]}
                     </span>
-                    <span>· {item.price === 0 ? "Free" : baht(item.price)}</span>
-                    {isAuction && <span>· {item.bidCount} {item.bidCount === 1 ? "bid" : "bids"}</span>}
+                    <span className="font-semibold tabular-nums text-foreground">· {item.price === 0 ? t.feed.free : baht(item.price)}</span>
+                    {isAuction && <span>· {t.feed.bidCount(item.bidCount)}</span>}
                     <span>· {item.sellerName}</span>
-                    <span>· {campuses[item.campus]}</span>
+                    <span>· {t.campuses[item.campus]}</span>
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 sm:shrink-0">
@@ -263,7 +263,7 @@ export function AdminPanel({
                       className="min-h-9 flex-1 px-3 text-xs sm:flex-none"
                     >
                       <Gavel size={15} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-                      {ending ? "Ending…" : "End auction now"}
+                      {ending ? t.admin.ending : t.admin.endAuctionNow}
                     </Button>
                   )}
                   <Button
@@ -274,7 +274,7 @@ export function AdminPanel({
                     className="min-h-9 flex-1 px-3 text-xs text-destructive hover:bg-destructive/10 sm:flex-none"
                   >
                     <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden />
-                    {removing ? "Removing…" : "Remove"}
+                    {removing ? t.admin.removing : t.admin.remove}
                   </Button>
                 </div>
               </li>

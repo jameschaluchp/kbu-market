@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { ICON_STROKE } from "@/components/icons";
+import { useLanguage } from "@/components/language-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 export default function ErrorPage({
@@ -13,6 +14,7 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t } = useLanguage();
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -26,18 +28,16 @@ export default function ErrorPage({
         <AlertCircle size={20} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
       </div>
       <div className="space-y-1.5">
-        <h1>Something went wrong</h1>
-        <p className="text-sm text-muted-foreground">
-          We hit a snag loading this page. Try refreshing or return to the KBU Market homepage.
-        </p>
+        <h1>{t.errors.somethingWrong}</h1>
+        <p className="text-sm text-muted-foreground">{t.errors.somethingWrongBody}</p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
         <Button type="button" onClick={reset}>
           <RefreshCw size={16} strokeWidth={ICON_STROKE} aria-hidden />
-          Try again
+          {t.errors.tryAgain}
         </Button>
         <Link href="/" className={buttonVariants({ variant: "outline" })}>
-          Back to marketplace
+          {t.errors.backToMarket}
         </Link>
       </div>
     </section>

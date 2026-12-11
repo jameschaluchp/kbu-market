@@ -5,10 +5,11 @@ import Link from "next/link";
 import { Gavel, MapPin, Package, Trophy } from "lucide-react";
 import type { Campus, ItemStatus, SaleType } from "@prisma/client";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
+import { useLanguage } from "@/components/language-provider";
 import { ListingPhoto } from "@/components/listing-photo";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { baht, campuses, saleTypes } from "@/lib/catalog";
+import { baht } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 export interface ProfileListing {
@@ -53,13 +54,6 @@ interface ActivityTabsProps {
 
 type TabKey = "listings" | "bids" | "wins";
 
-const statusLabels: Record<ItemStatus, string> = {
-  LIVE: "Live",
-  SOLD: "Sold",
-  RESERVED: "Reserved",
-  ENDED: "Ended",
-};
-
 function ItemThumb({ photoUrl, title }: { photoUrl: string; title: string }) {
   return (
     <div className="size-14 shrink-0 overflow-hidden rounded-md border border-border bg-secondary">
@@ -69,12 +63,13 @@ function ItemThumb({ photoUrl, title }: { photoUrl: string; title: string }) {
 }
 
 export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
+  const { t } = useLanguage();
   const [active, setActive] = useState<TabKey>("listings");
 
   const tabs: { key: TabKey; label: string; count: number; Icon: typeof Package }[] = [
-    { key: "listings", label: "My listings", count: listings.length, Icon: Package },
-    { key: "bids", label: "My bids", count: bids.length, Icon: Gavel },
-    { key: "wins", label: "My wins", count: wins.length, Icon: Trophy },
+    { key: "listings", label: t.profile.myListings, count: listings.length, Icon: Package },
+    { key: "bids", label: t.profile.myBids, count: bids.length, Icon: Gavel },
+    { key: "wins", label: t.profile.myWins, count: wins.length, Icon: Trophy },
   ];
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -121,9 +116,9 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                     : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
                 )}
               >
-                <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-1">
                   <Icon size={16} strokeWidth={ICON_STROKE} aria-hidden className={selected ? "text-primary" : "text-muted-foreground"} />
-                  <span>{label}</span>
+                  <span className="truncate">{label}</span>
                 </span>
                 <span
                   className={cn(
@@ -139,7 +134,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
         </div>
       </div>
 
-      <div className="p-5 sm:p-6">
+      <div className="p-4 sm:p-6">
         {active === "listings" && (
           <div
             id="profile-panel-listings"
@@ -149,58 +144,51 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg">My listings</h2>
-                <p className="text-xs text-muted-foreground">Items you have posted on campus.</p>
+                <h2>{t.profile.myListings}</h2>
+                <p className="text-xs font-medium text-muted-foreground">{t.profile.listingsSubtitle}</p>
               </div>
               <Link href="/post" className={buttonVariants({ variant: "secondary" })}>
-                Post an item
+                {t.profile.postItem}
               </Link>
             </div>
 
             {listings.length ? (
               <ul className="divide-y divide-border">
-                {listings.map(item => {
-                  const statusLabel = statusLabels[item.status];
-                  return (
-                    <li key={item.id} className="flex items-center justify-between gap-3 py-3.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <ItemThumb photoUrl={item.photoUrl} title={item.title} />
-                        <div className="min-w-0 space-y-0.5">
-                          <Link
-                            href={`/items/${item.id}`}
-                            className="block truncate text-sm font-semibold text-foreground hover:underline"
-                          >
-                            {item.title}
-                          </Link>
-                          <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                            <SaleTypeIcon saleType={item.saleType} size={16} />
-                            {saleTypes[item.saleType]} ·{" "}
-                            <span className="font-medium text-foreground tabular-nums">
-                              {item.price === 0 ? "Free" : baht(item.price)}
-                            </span>
-                            {item.bidCount > 0 && ` · ${item.bidCount} ${item.bidCount === 1 ? "bid" : "bids"}`}
-                          </p>
-                          <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
-                            {campuses[item.campus]}
-                          </p>
-                        </div>
+                {listings.map(item => (
+                  <li key={item.id} className="flex items-center justify-between gap-3 py-3.5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ItemThumb photoUrl={item.photoUrl} title={item.title} />
+                      <div className="min-w-0 space-y-0.5">
+                        <Link
+                          href={`/items/${item.id}`}
+                          className="line-clamp-2 break-words text-sm font-semibold leading-tight text-foreground hover:underline sm:text-base"
+                        >
+                          {item.title}
+                        </Link>
+                        <p className="flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground">
+                          <SaleTypeIcon saleType={item.saleType} size={16} />
+                          {t.saleTypes[item.saleType]} ·{" "}
+                          <span className="font-semibold tabular-nums text-foreground">
+                            {item.price === 0 ? t.feed.free : baht(item.price)}
+                          </span>
+                          {item.bidCount > 0 && ` · ${t.feed.bidCount(item.bidCount)}`}
+                        </p>
+                        <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                          <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
+                          {t.campuses[item.campus]}
+                        </p>
                       </div>
-                      <Badge className="shrink-0">
-                        {statusLabel}
-                      </Badge>
-                    </li>
-                  );
-                })}
+                    </div>
+                    <Badge className="shrink-0">{t.statuses[item.status]}</Badge>
+                  </li>
+                ))}
               </ul>
             ) : (
-              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-foreground">You haven’t posted any items yet.</p>
-                <p className="text-xs text-muted-foreground">
-                  Turn textbooks, calculators, or dorm gear into KBU Coins or pass them on for free.
-                </p>
+              <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
+                <p className="text-sm font-medium text-foreground">{t.profile.emptyListingsTitle}</p>
+                <p className="text-sm leading-normal text-muted-foreground">{t.profile.emptyListingsBody}</p>
                 <Link href="/post" className={buttonVariants()}>
-                  Post your first item
+                  {t.profile.postFirstItem}
                 </Link>
               </div>
             )}
@@ -215,10 +203,8 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
             className="space-y-4"
           >
             <div>
-              <h2 className="text-lg">My bids</h2>
-              <p className="text-xs text-muted-foreground">
-                Your highest offer on each auction you have joined.
-              </p>
+              <h2>{t.profile.myBids}</h2>
+              <p className="text-xs font-medium text-muted-foreground">{t.profile.bidsSubtitle}</p>
             </div>
 
             {bids.length ? (
@@ -230,35 +216,29 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                       <div className="min-w-0 space-y-0.5">
                         <Link
                           href={`/items/${entry.itemId}`}
-                          className="block truncate text-sm font-semibold text-foreground hover:underline"
+                          className="line-clamp-2 break-words text-sm font-semibold leading-tight text-foreground hover:underline sm:text-base"
                         >
                           {entry.title}
                         </Link>
-                        <p className="text-xs text-muted-foreground tabular-nums">
-                          Your bid:{" "}
-                          <span className="font-medium text-foreground">
-                            {baht(entry.yourBid)}
-                          </span>
+                        <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                          {t.profile.yourBid}:{" "}
+                          <span className="font-semibold text-foreground">{baht(entry.yourBid)}</span>
                           {entry.currentPrice > entry.yourBid && (
-                            <> · Top bid: {baht(entry.currentPrice)}</>
+                            <> · {t.profile.topBid}: <span className="font-semibold text-foreground">{baht(entry.currentPrice)}</span></>
                           )}
                         </p>
                       </div>
                     </div>
-                    <Badge className="shrink-0">
-                      {entry.status}
-                    </Badge>
+                    <Badge className="shrink-0">{t.bidStatuses[entry.status]}</Badge>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-foreground">No bids placed yet.</p>
-                <p className="text-xs text-muted-foreground">
-                  Jump into a flash auction or standard listing to start bidding.
-                </p>
+              <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
+                <p className="text-sm font-medium text-foreground">{t.profile.emptyBidsTitle}</p>
+                <p className="text-xs font-medium text-muted-foreground">{t.profile.emptyBidsBody}</p>
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-                  Browse live auctions
+                  {t.profile.browseLiveAuctions}
                 </Link>
               </div>
             )}
@@ -273,16 +253,14 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
             className="space-y-4"
           >
             <div>
-              <h2 className="text-lg">My wins &amp; pickups</h2>
-              <p className="text-xs text-muted-foreground">
-                Items you won, bought, or reserved. Contact the seller via LINE to arrange handover.
-              </p>
+              <h2>{t.profile.myWinsTitle}</h2>
+              <p className="text-xs font-medium text-muted-foreground">{t.profile.winsSubtitle}</p>
             </div>
 
             {wins.length ? (
               <ul className="divide-y divide-border">
                 {wins.map(item => {
-                  const pickupLabel = item.dropOffPoint ? "Drop-off set" : "Arrange pickup";
+                  const pickupLabel = item.dropOffPoint ? t.profile.dropOffSet : t.profile.arrangePickup;
                   return (
                     <li key={item.id} className="space-y-2.5 py-3.5">
                       <div className="flex items-center justify-between gap-3">
@@ -291,32 +269,30 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                           <div className="min-w-0 space-y-0.5">
                             <Link
                               href={`/items/${item.id}`}
-                              className="block truncate text-sm font-semibold text-foreground hover:underline"
+                              className="line-clamp-2 break-words text-sm font-semibold leading-tight text-foreground hover:underline sm:text-base"
                             >
                               {item.title}
                             </Link>
-                            <p className="text-xs text-muted-foreground tabular-nums">
-                              {saleTypes[item.saleType]} ·{" "}
-                              <span className="font-medium text-foreground">
-                                {item.finalPrice > 0 ? baht(item.finalPrice) : "Free"}
+                            <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                              {t.saleTypes[item.saleType]} ·{" "}
+                              <span className="font-semibold text-foreground">
+                                {item.finalPrice > 0 ? baht(item.finalPrice) : t.feed.free}
                               </span>
                             </p>
                           </div>
                         </div>
-                        <Badge className="shrink-0">
-                          {pickupLabel}
-                        </Badge>
+                        <Badge className="shrink-0">{pickupLabel}</Badge>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-muted/70 px-3 py-2 text-xs font-medium text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          {item.sellerName}: <strong className="text-foreground">{item.sellerLineId || "LINE ID not set"}</strong>
+                          {item.sellerName}: <strong className="text-foreground">{item.sellerLineId || t.profile.lineNotSet}</strong>
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
                           {item.dropOffPoint
-                            ? `${campuses[item.campus]} · ${item.dropOffPoint}`
-                            : `${campuses[item.campus]} · Choose drop-off in listing`}
+                            ? `${t.campuses[item.campus]} · ${item.dropOffPoint}`
+                            : `${t.campuses[item.campus]} · ${t.profile.chooseDropOffInListing}`}
                         </span>
                       </div>
                     </li>
@@ -324,13 +300,11 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                 })}
               </ul>
             ) : (
-              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-medium text-foreground">No wins or reservations yet.</p>
-                <p className="text-xs text-muted-foreground">
-                  Items you win, buy now, or reserve via Pass-it-on will appear here with seller LINE details.
-                </p>
+              <div className="space-y-3 rounded-md bg-muted/60 p-6 text-center">
+                <p className="text-sm font-medium text-foreground">{t.profile.emptyWinsTitle}</p>
+                <p className="text-xs font-medium text-muted-foreground">{t.profile.emptyWinsBody}</p>
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-                  Explore marketplace
+                  {t.profile.exploreMarketplace}
                 </Link>
               </div>
             )}

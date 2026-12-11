@@ -3,6 +3,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { Heart } from "lucide-react";
 import { ICON_STROKE } from "@/components/icons";
+import { useLanguage } from "@/components/language-provider";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "kbu_market_watchlist";
@@ -39,6 +40,7 @@ export function WatchlistButton({
   showLabel?: boolean;
   className?: string;
 }) {
+  const { t } = useLanguage();
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export function WatchlistButton({
         aria-hidden="true"
         className={saved ? "fill-primary text-primary" : "text-muted-foreground"}
       />
-      {showLabel && <span>{saved ? "Watching" : "Watch"}</span>}
+      {showLabel && <span>{saved ? t.room.watching : t.room.watch}</span>}
     </button>
   );
 }
