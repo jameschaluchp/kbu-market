@@ -6,7 +6,7 @@
 
 - Browse campus finds by keyword and category, with countdowns and quick bids for flash auctions.
 - Post a flash auction, normal auction, fixed-price item, or free Pass-it-on listing with a photo.
-- Bid in a live room, see who is leading, and get an on-screen outbid alert.
+- Open an auction from its QR code, bid live and get an on-screen outbid alert. A bid in the final 10 seconds adds 10 seconds.
 - Win, buy or reserve an item. Trade partners can see each other’s LINE ID and choose a public drop-off point on the seller’s campus.
 - Review listings, bids, wins and your KBU Coins ledger. See campus reuse estimates and the demo community fund.
 
@@ -49,7 +49,7 @@ If running npm from PowerShell with WSL localhost forwarding, use `wsl docker co
 ## Demo script
 
 1. Refresh the seed just before presenting. Open the tunnel in two separate browsers. Join as **Mali S.** in one and **Pim T.** in the other.
-2. As Mali, post a one-minute flash auction with a photo. On Pim’s phone, search for it and use a quick bid. In a third browser, join as **Niran P.** and outbid Pim. Show Pim’s live bid activity and outbid alert.
+2. As Mali, post a one-minute flash auction with a photo. Select **Scan to bid** and open the QR code on a second phone. Join as **Pim T.** and bid. In a third browser, join as **Niran P.** and outbid Pim in the final 10 seconds. Show the extension and outbid alert.
 3. Let the timer expire. Compare the winner and seller screens. The winner’s mock wallet is debited once and the seller is credited once. Choose a campus drop-off point and check that it appears for the other trade partner.
 4. Open Profile to show the wallet ledger. Open Impact to show the new trade in the campus reuse totals.
 

@@ -1,0 +1,45 @@
+import type { ReactNode } from "react";
+import { QrCode } from "lucide-react";
+import qrcode from "qrcode-generator";
+
+export function auctionShareUrl(requestHeaders: Headers, id: string) {
+  const host = requestHeaders.get("x-forwarded-host")?.split(",")[0].trim()
+    || requestHeaders.get("host")?.trim();
+  if (!host || !/^(?:[a-z\d.-]{1,253}|\[[0-9a-f:]+\])(?::\d{1,5})?$/i.test(host)) return null;
+  const forwarded = requestHeaders.get("x-forwarded-proto")?.split(",")[0].trim();
+  const local = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host);
+  const protocol = forwarded === "http" || forwarded === "https" ? forwarded : local ? "http" : "https";
+  try {
+    return new URL("/items/" + encodeURIComponent(id), protocol + "://" + host).href;
+  } catch {
+    return null;
+  }
+}
+
+export function AuctionShare({ url }: { url: string }): ReactNode {
+  const code = qrcode(0, "M");
+  code.addData(url);
+  code.make();
+  const size = code.getModuleCount();
+  const quietZone = 4;
+  const marks: string[] = [];
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      if (code.isDark(row, column)) marks.push(`M${column} ${row}h1v1h-1z`);
+    }
+  }
+  const viewSize = size + quietZone * 2;
+  return <details className="group relative">
+    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-extrabold text-primary marker:hidden hover:bg-secondary">
+      <QrCode size={17} aria-hidden /> Scan to bid
+    </summary>
+    <div className="panel absolute right-0 z-30 mt-2 w-max max-w-[85vw] space-y-2 p-3 shadow-lg">
+      <p className="text-center text-xs font-bold text-muted-foreground">Open this auction on a phone</p>
+      <svg className="h-48 w-48" viewBox={`${-quietZone} ${-quietZone} ${viewSize} ${viewSize}`}
+        role="img" aria-label="QR code to open this auction" shapeRendering="crispEdges">
+        <rect x={-quietZone} y={-quietZone} width={viewSize} height={viewSize} fill="white" />
+        <path d={marks.join("")} fill="black" />
+      </svg>
+    </div>
+  </details>;
+}
