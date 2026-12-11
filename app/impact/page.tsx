@@ -5,6 +5,7 @@ import { DemoBanner } from "@/components/demo-banner";
 import { ImpactBreakdown, type CampusStat, type CategoryStat } from "@/components/impact/campus-breakdown";
 import { COMMUNITY_FUND_RATE, IMPACT_FACTORS } from "@/components/impact/factors";
 import { ImpactMetricCards } from "@/components/impact/metric-cards";
+import { ImpactMethodology } from "@/components/impact/methodology";
 import { campuses, categories } from "@/lib/catalog";
 import { ensureUserSchema, prisma } from "@/lib/db";
 import { getMessages } from "@/lib/i18n";
@@ -123,6 +124,8 @@ export default async function Impact() {
         categoryStats={categoryStats}
         locale={locale}
       />
+
+      <ImpactMethodology locale={locale} />
     </div>
   );
 }

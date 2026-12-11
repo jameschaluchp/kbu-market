@@ -112,7 +112,7 @@ export function ImpactBreakdown({
                     </span>
                   </th>
                   <td className="px-2 text-right font-semibold">{row.items}</td>
-                  <td className="px-2 text-right">{IMPACT_FACTORS[row.category].wasteKg.toFixed(1)}</td>
+                  <td className="px-2 text-right">{String(IMPACT_FACTORS[row.category].wasteKg)}</td>
                   <td className="px-2 text-right font-medium text-foreground">{decimal.format(row.wasteKg)}</td>
                   <td className="pl-2 text-right">{decimal.format(row.co2Kg)}</td>
                 </tr>
