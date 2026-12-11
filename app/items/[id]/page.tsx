@@ -12,7 +12,7 @@ export default async function Listing({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ edit?: string }>;
+  searchParams: Promise<{ edit?: string; chat?: string; buyer?: string }>;
 }) {
   const [{ id }, query, viewer, locale] = await Promise.all([params, searchParams, getViewer(), getLocale()]);
   const room = await getRoom(id, viewer?.id);
@@ -33,6 +33,8 @@ export default async function Listing({
       sharing={sharing}
       demoLogin={demoLogin}
       initialEdit={query.edit === "1"}
+      initialChatOpen={query.chat === "1"}
+      initialBuyerId={query.buyer}
     />
   );
 }

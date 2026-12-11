@@ -26,11 +26,15 @@ export function RoomView({
   sharing,
   demoLogin = true,
   initialEdit = false,
+  initialChatOpen = false,
+  initialBuyerId,
 }: {
   initialRoom: Room;
   sharing?: ReactNode;
   demoLogin?: boolean;
   initialEdit?: boolean;
+  initialChatOpen?: boolean;
+  initialBuyerId?: string;
 }) {
   const [room, setRoom] = useState(initialRoom);
   const { locale, t } = useLanguage();
@@ -45,10 +49,13 @@ export function RoomView({
   const [removing, setRemoving] = useState(false);
   const [pickupPoint, setPickupPoint] = useState(initialRoom.dropOffPoint ?? "");
   const [pickupTime, setPickupTime] = useState(initialRoom.dropOffTime ?? "");
-  const [chatOpen, setChatOpen] = useState(false);
-  const [selectedBuyerId, setSelectedBuyerId] = useState<string | null>(
-    initialRoom.chatThreads[0]?.buyerId ?? null,
-  );
+  const [chatOpen, setChatOpen] = useState(initialChatOpen);
+  const [selectedBuyerId, setSelectedBuyerId] = useState<string | null>(() => {
+    if (initialBuyerId && initialRoom.chatThreads.some(th => th.buyerId === initialBuyerId)) {
+      return initialBuyerId;
+    }
+    return initialRoom.chatThreads[0]?.buyerId ?? null;
+  });
   const initialTotalMessages = initialRoom.chatThreads.reduce((sum, th) => sum + th.messages.length, 0);
   const [seenMessages, setSeenMessages] = useState(initialTotalMessages);
   const [chatDraft, setChatDraft] = useState("");
@@ -62,6 +69,12 @@ export function RoomView({
   const totalMessages = room.chatThreads.reduce((sum, th) => sum + th.messages.length, 0);
   const canChat = room.owner || room.chatThreads.length > 0 || (!room.signedIn && room.status === "LIVE");
   const unreadCount = chatOpen ? 0 : Math.max(0, totalMessages - seenMessages);
+  const waitingBuyerThreads = room.owner
+    ? room.chatThreads.filter(th => {
+        const last = th.messages.at(-1);
+        return !!last && !last.yours;
+      }).length
+    : 0;
   const router = useRouter();
   const latest = useRef(initialRoom);
   const requestNumber = useRef(0);
@@ -120,6 +133,25 @@ export function RoomView({
       setSelectedBuyerId(room.chatThreads[0].buyerId);
     }
   }, [room.chatThreads, selectedBuyerId]);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("kbu-chat-active", { detail: { itemId: id, open: chatOpen } }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("kbu-chat-active", { detail: null }));
+    };
+  }, [id, chatOpen]);
+
+  useEffect(() => {
+    const onOpenRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ itemId: string; buyerId?: string }>).detail;
+      if (!detail || detail.itemId !== id) return;
+      if (detail.buyerId) setSelectedBuyerId(detail.buyerId);
+      setChatOpen(true);
+      void refresh();
+    };
+    window.addEventListener("kbu-chat-open-request", onOpenRequest);
+    return () => window.removeEventListener("kbu-chat-open-request", onOpenRequest);
+  }, [id, refresh]);
 
   useEffect(() => {
     if (!chatOpen) return;
@@ -464,7 +496,14 @@ export function RoomView({
                 </form>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="soft" onClick={startEditing} className="rounded-full px-3.5 text-xs">
+                  <Button type="button" variant="soft" onClick={() => setChatOpen(true)} className="rounded-full px-3.5 text-xs">
+                    <MessageCircle size={15} strokeWidth={ICON_STROKE} aria-hidden />
+                    {t.room.buyerChatsButton(totalMessages)}
+                    {waitingBuyerThreads > 0 && (
+                      <span aria-hidden className="size-2 rounded-full bg-primary" />
+                    )}
+                  </Button>
+                  <Button type="button" variant="ghost" onClick={startEditing} className="rounded-full px-3 text-xs">
                     <Pencil size={15} strokeWidth={ICON_STROKE} aria-hidden />
                     {t.room.editListing}
                   </Button>
@@ -503,16 +542,24 @@ export function RoomView({
             : room.status === "RESERVED" ? t.room.itemReserved : room.status === "SOLD" ? (auction ? t.room.auctionWon : t.room.itemSold) : t.room.listingClosed}
         </h2>
         {room.owner && room.status === "ENDED" && (
-          <Button
-            type="button"
-            variant="dangerGhost"
-            disabled={removing}
-            onClick={handleRemoveListing}
-            className="min-h-9 rounded-full px-3 text-xs"
-          >
-            <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden />
-            {removing ? t.room.removingListing : t.room.removeListing}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {totalMessages > 0 && (
+              <Button type="button" variant="soft" onClick={() => setChatOpen(true)} className="min-h-9 rounded-full px-3.5 text-xs">
+                <MessageCircle size={15} strokeWidth={ICON_STROKE} aria-hidden />
+                {t.room.buyerChatsButton(totalMessages)}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="dangerGhost"
+              disabled={removing}
+              onClick={handleRemoveListing}
+              className="min-h-9 rounded-full px-3 text-xs"
+            >
+              <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden />
+              {removing ? t.room.removingListing : t.room.removeListing}
+            </Button>
+          </div>
         )}
       </div>
       {room.winnerName ? <p className="text-sm text-muted-foreground">
@@ -792,7 +839,13 @@ export function RoomView({
             <MessageCircle size={20} strokeWidth={ICON_STROKE} aria-hidden />
           )}
           {!chatOpen && (unreadCount > 0 || totalMessages > 0) && (
-            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full border border-border bg-card px-1 text-[11px] font-bold text-foreground tabular-nums shadow-xs">
+            <span
+              className={`absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold tabular-nums shadow-xs ${
+                unreadCount > 0 || waitingBuyerThreads > 0
+                  ? "bg-foreground text-white ring-2 ring-card"
+                  : "border border-border bg-card text-foreground"
+              }`}
+            >
               {unreadCount > 0 ? unreadCount : totalMessages}
             </span>
           )}

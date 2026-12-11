@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Gavel, MapPin, Package, Pencil, Trash2, Trophy } from "lucide-react";
+import { Gavel, MapPin, MessageCircle, Package, Pencil, Trash2, Trophy } from "lucide-react";
 import type { Campus, ItemStatus, SaleType } from "@prisma/client";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
@@ -22,6 +22,7 @@ export interface ProfileListing {
   campus: Campus;
   price: number;
   bidCount: number;
+  messageCount: number;
 }
 
 export interface ProfileBid {
@@ -198,6 +199,17 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
+                      {item.messageCount > 0 && (
+                        <Link
+                          href={`/items/${item.id}?chat=1`}
+                          aria-label={`${t.room.buyerChatsTitle} (${item.messageCount})`}
+                          title={t.room.buyerChatsTitle}
+                          className={buttonVariants({ variant: "soft", className: "min-h-7 rounded-full px-2.5 text-xs tabular-nums" })}
+                        >
+                          <MessageCircle size={14} strokeWidth={ICON_STROKE} aria-hidden />
+                          {item.messageCount}
+                        </Link>
+                      )}
                       <Badge>{t.statuses[item.status]}</Badge>
                       {item.status === "LIVE" && (
                         <Link

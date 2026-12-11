@@ -30,6 +30,12 @@ export interface Messages {
     allCategories: string;
     coins: string;
     languageLabel: string;
+    messages: string;
+    inboxEmpty: string;
+    newMessageFrom: (name: string) => string;
+    openChat: string;
+    buyerTag: string;
+    sellerTag: string;
   };
   feed: {
     filters: string;
@@ -146,6 +152,7 @@ export interface Messages {
     cancel: string;
     priceLockedNote: string;
     editPriceLabel: string;
+    buyerChatsButton: (n: number) => string;
   };
   auth: {
     accountTitle: string;
@@ -351,6 +358,12 @@ export const messages: Record<Locale, Messages> = {
       allCategories: "ทุกหมวดหมู่",
       coins: "เหรียญ",
       languageLabel: "เปลี่ยนภาษา",
+      messages: "แชท",
+      inboxEmpty: "ยังไม่มีข้อความแชท",
+      newMessageFrom: name => `ข้อความใหม่จาก ${name}`,
+      openChat: "เปิดแชท",
+      buyerTag: "ผู้ซื้อ",
+      sellerTag: "ผู้ขาย",
     },
     feed: {
       filters: "ตัวกรอง",
@@ -467,6 +480,7 @@ export const messages: Record<Locale, Messages> = {
       cancel: "ยกเลิก",
       priceLockedNote: "ไม่สามารถเปลี่ยนราคาได้เนื่องจากมีผู้เสนอราคาแล้ว",
       editPriceLabel: "ราคา (฿)",
+      buyerChatsButton: n => (n > 0 ? `แชทจากผู้ซื้อ (${n})` : "ดูแชทผู้ซื้อ"),
     },
     auth: {
       accountTitle: "บัญชี KBU Market",
@@ -677,6 +691,12 @@ export const messages: Record<Locale, Messages> = {
       allCategories: "All categories",
       coins: "coins",
       languageLabel: "Switch language",
+      messages: "Messages",
+      inboxEmpty: "No chat messages yet.",
+      newMessageFrom: name => `New message from ${name}`,
+      openChat: "Open chat",
+      buyerTag: "Buyer",
+      sellerTag: "Seller",
     },
     feed: {
       filters: "Filters",
@@ -793,6 +813,7 @@ export const messages: Record<Locale, Messages> = {
       cancel: "Cancel",
       priceLockedNote: "Price can’t be changed once bids have been placed.",
       editPriceLabel: "Price (฿)",
+      buyerChatsButton: n => (n > 0 ? `Buyer chats (${n})` : "Buyer chats"),
     },
     auth: {
       accountTitle: "KBU Market Account",

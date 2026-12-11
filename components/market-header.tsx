@@ -6,6 +6,7 @@ import { CirclePlus, Search, Shield, Sprout, UserRound, Wallet } from "lucide-re
 import { categories, coins } from "@/lib/catalog";
 import { browseLink, readBrowseFilters } from "@/lib/browse";
 import { Button } from "@/components/ui/button";
+import { ChatNotifier } from "@/components/chat-notifier";
 import { CategoryIcon, ICON_STROKE } from "@/components/icons";
 import { LanguageSwitcher, useLanguage } from "@/components/language-provider";
 import { KbuLogo } from "@/components/logo";
@@ -41,8 +42,10 @@ export function MarketHeader({ balance, isAdmin = false }: { balance: number | n
         {balance === null ? (
           <Link href="/signup" className="hover:underline">{t.nav.signIn}</Link>
         ) : (
-          <Link
-            href="/profile"
+          <>
+            <ChatNotifier />
+            <Link
+              href="/profile"
             aria-label={`${t.nav.profile} · ${coins(balance)} ${t.nav.coins}`}
             title={`${t.nav.profile} · ${coins(balance)} ${t.nav.coins}`}
             className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md border border-border bg-card px-2 py-1 text-xs font-semibold tabular-nums hover:bg-secondary sm:min-h-0 sm:gap-1.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-sm sm:font-semibold sm:hover:bg-transparent sm:hover:underline"
@@ -52,7 +55,8 @@ export function MarketHeader({ balance, isAdmin = false }: { balance: number | n
             <Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
             <span className="sm:hidden">{coins(balance)}</span>
             <span className="hidden sm:inline"><span className="tabular-nums">{coins(balance)}</span> {t.nav.coins}</span>
-          </Link>
+            </Link>
+          </>
         )}
       </nav>
       <form action="/" role="search" aria-label={t.nav.search} className="col-span-2 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,7.25rem)_2.75rem] overflow-hidden rounded-md border border-foreground sm:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_6rem] lg:order-2 lg:col-span-1">

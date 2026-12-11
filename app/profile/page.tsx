@@ -24,7 +24,7 @@ export default async function Profile() {
       where: { sellerId: viewer.id },
       include: {
         bids: { select: { amount: true }, orderBy: { amount: "desc" }, take: 1 },
-        _count: { select: { bids: true } },
+        _count: { select: { bids: true, messages: true } },
       },
       orderBy: { createdAt: "desc" },
       take: 30,
@@ -79,6 +79,7 @@ export default async function Profile() {
     campus: item.campus,
     price: item.finalPrice ?? item.bids[0]?.amount ?? item.startPrice,
     bidCount: item._count.bids,
+    messageCount: item._count.messages,
   }));
 
   rawBids.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
