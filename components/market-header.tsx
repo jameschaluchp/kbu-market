@@ -54,8 +54,8 @@ export function MarketHeader({ balance }: { balance: number | null }) {
         </Button>
       </form>
     </div>
-    <nav aria-label="Listing categories" className="border-t border-border">
-      <div className="page-shell flex gap-5 overflow-x-auto text-sm [scrollbar-width:none] sm:gap-7">
+    <nav aria-label="Listing categories" className="relative border-t border-border">
+      <div className="page-shell flex gap-5 overflow-x-auto pr-8 text-sm [scrollbar-width:none] sm:gap-7">
         {links.map(([category, label]) => {
           const active = path === "/" && filters.category === category && !filters.sale && !filters.sort;
           return <Link key={category ?? "all"} href={browseLink(filters, { category, sale: undefined, sort: undefined })}

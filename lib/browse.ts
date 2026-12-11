@@ -7,7 +7,8 @@ function choice<T extends string>(options: Record<T, string>, value: unknown): T
 }
 
 function price(value: unknown) {
-  return typeof value === "string" && /^\d{1,7}$/.test(value) && Number(value) <= 1_000_000 ? Number(value) : undefined;
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  return /^\d{1,7}$/.test(trimmed) && Number(trimmed) <= 1_000_000 ? Number(trimmed) : undefined;
 }
 
 export function readBrowseFilters(query: Query) {

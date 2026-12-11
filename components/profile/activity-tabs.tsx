@@ -63,7 +63,7 @@ const statusLabels: Record<ItemStatus, string> = {
 function ItemThumb({ photoUrl, title }: { photoUrl: string; title: string }) {
   return (
     <div className="size-14 shrink-0 overflow-hidden rounded-md border border-border bg-secondary">
-      <ListingPhoto url={photoUrl} alt={title} className="size-full" />
+      <ListingPhoto url={photoUrl} alt={title} eager className="size-full" />
     </div>
   );
 }

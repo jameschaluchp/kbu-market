@@ -35,10 +35,11 @@ export function AuctionShare({ url }: { url: string }): ReactNode {
     <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground marker:hidden hover:bg-secondary">
       <QrCode size={17} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> Scan to bid
     </summary>
-    <div className="panel absolute right-0 z-30 mt-2 w-max max-w-[85vw] space-y-2 p-3 shadow-sm">
+    <div className="panel fixed inset-x-4 top-20 z-40 mx-auto w-fit max-w-[calc(100vw-2rem)] space-y-2 p-3 shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mx-0 sm:mt-2 sm:w-max sm:max-w-[85vw] sm:shadow-sm">
       <p className="text-center text-xs font-bold text-muted-foreground">Open this auction on a phone</p>
       <svg width={pixels} height={pixels} viewBox={`${-quietZone} ${-quietZone} ${viewSize} ${viewSize}`}
-        role="img" aria-label="QR code to open this auction" shapeRendering="crispEdges">
+        role="img" aria-label="QR code to open this auction" shapeRendering="crispEdges"
+        className="mx-auto block h-auto max-w-full">
         <rect x={-quietZone} y={-quietZone} width={viewSize} height={viewSize} fill="white" />
         <path d={marks.join("")} fill="black" />
       </svg>

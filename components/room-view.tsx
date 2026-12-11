@@ -210,7 +210,7 @@ export function RoomView({
                   <label className="min-w-0 flex-1">Bid amount (฿)
                     <input name="amount" type="number" inputMode="numeric" min={room.minimum} max={1_000_000} required placeholder={`฿${room.minimum}`} />
                   </label>
-                  <Button type="submit" disabled={pending}>
+                  <Button type="submit" disabled={pending} className="shrink-0">
                     {room.saleType === "FLASH_AUCTION" ? <Zap size={16} strokeWidth={ICON_STROKE} aria-hidden /> : <Gavel size={16} strokeWidth={ICON_STROKE} aria-hidden />}
                     Place bid
                   </Button>

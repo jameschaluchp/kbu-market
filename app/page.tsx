@@ -62,7 +62,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 id="feed-title" className="break-words">{q ? `Results for “${q}”` : category ? categories[category] : "Browse listings"}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{active.length > 60 ? "60+" : items.length} {items.length === 1 ? "listing" : "listings"}</p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <p>{active.length > 60 ? "60+" : items.length} {items.length === 1 ? "listing" : "listings"}</p>
+            {q && (
+              <Link href={browseLink(filters, { q: "" })} className="text-xs font-medium text-primary underline underline-offset-2">
+                Clear search
+              </Link>
+            )}
+          </div>
         </div>
 
       </div>

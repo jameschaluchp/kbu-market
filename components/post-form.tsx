@@ -105,7 +105,13 @@ export function PostForm() {
       <h2 className="flex items-center gap-2"><Camera size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> Photo</h2>
       {photo && <img src={photo.url} alt="Listing photo preview" className="max-h-64 w-full rounded-md bg-secondary object-contain" />}
       <label>Choose one photo (JPEG, PNG, or WebP · max 10 MB)
-        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} disabled={pending} />
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={selectPhoto}
+          disabled={pending}
+          className="cursor-pointer py-1.5 text-sm file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-foreground hover:file:bg-border/60"
+        />
       </label>
       {preparing && <p role="status" className="text-sm text-muted-foreground">Preparing photo…</p>}
       {photoError && <p role="alert" className="text-sm font-medium text-destructive">{photoError}</p>}
