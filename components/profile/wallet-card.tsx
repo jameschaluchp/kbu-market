@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Wallet } from "lucide-react";
 import type { WalletTransactionType } from "@prisma/client";
 import { ICON_STROKE } from "@/components/icons";
+import { WalletTopUp } from "@/components/profile/wallet-topup";
 import { Badge } from "@/components/ui/badge";
 import { coins } from "@/lib/catalog";
 import { getMessages, type Locale } from "@/lib/i18n";
@@ -33,6 +34,7 @@ export function WalletCard({ balance, heldCoins, transactions, locale = "th" }: 
 
   function entryLabel(entry: WalletEntry) {
     if (entry.type === "STARTER") return t.wallet.starterCoins;
+    if (entry.type === "TOPUP") return t.wallet.topUpCoins;
     const prefix = entry.type === "SALE" ? t.wallet.salePrefix : t.wallet.purchasePrefix;
     return prefix + (entry.itemTitle ?? t.wallet.campusItem);
   }
@@ -66,6 +68,7 @@ export function WalletCard({ balance, heldCoins, transactions, locale = "th" }: 
           </div>
         </dl>
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t.wallet.note}</p>
+        <WalletTopUp />
       </div>
 
       <div>

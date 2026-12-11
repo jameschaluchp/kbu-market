@@ -45,6 +45,7 @@ enum ItemStatus {
 
 enum WalletTransactionType {
   STARTER
+  TOPUP
   PURCHASE
   SALE
 }

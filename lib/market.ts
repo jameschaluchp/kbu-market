@@ -294,3 +294,22 @@ export async function removeOwnListing(itemId: string, viewerId: string) {
     return { id: item.id, photoUrl: item.photoUrl };
   });
 }
+
+export const TOPUP_AMOUNTS = [100, 500, 1000, 2000] as const;
+
+export async function topUpDemoCoins(userId: string, amount: unknown) {
+  if (typeof amount !== "number" || !TOPUP_AMOUNTS.includes(amount as (typeof TOPUP_AMOUNTS)[number])) {
+    throw new MarketError("Choose a valid top-up amount (฿100, ฿500, ฿1,000, or ฿2,000).", 400);
+  }
+  return marketTransaction(async tx => {
+    const updated = await tx.user.update({
+      where: { id: userId },
+      data: { walletBalance: { increment: amount } },
+      select: { walletBalance: true },
+    });
+    await tx.walletTransaction.create({
+      data: { userId, type: "TOPUP", amount },
+    });
+    return { walletBalance: updated.walletBalance, added: amount };
+  });
+}

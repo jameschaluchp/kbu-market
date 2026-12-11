@@ -184,10 +184,19 @@ export interface Messages {
     recentTransactions: string;
     entryCount: (n: number) => string;
     starterCoins: string;
+    topUpCoins: string;
     salePrefix: string;
     purchasePrefix: string;
     campusItem: string;
     empty: string;
+    topUpButton: string;
+    topUpTitle: string;
+    topUpSubtitle: string;
+    topUpDemoDisclaimer: string;
+    topUpConfirm: (amount: string) => string;
+    topUpProcessing: string;
+    topUpSuccess: (amount: string) => string;
+    topUpLink: string;
   };
   profile: {
     title: string;
@@ -503,10 +512,19 @@ export const messages: Record<Locale, Messages> = {
       recentTransactions: "รายการล่าสุด",
       entryCount: n => `${n} รายการ`,
       starterCoins: "เหรียญเริ่มต้น KBU Coins",
+      topUpCoins: "เติมเหรียญผ่าน PromptPay (จำลอง)",
       salePrefix: "ขาย: ",
       purchasePrefix: "ซื้อ: ",
       campusItem: "สินค้าในม.",
       empty: "ยังไม่มีรายการธุรกรรม",
+      topUpButton: "เติมเหรียญ (PromptPay)",
+      topUpTitle: "เติม KBU Coins ผ่าน PromptPay QR",
+      topUpSubtitle: "เลือกจำนวนเงินเพื่อสร้าง QR Code จำลอง (฿1 = 1 เหรียญ)",
+      topUpDemoDisclaimer: "QR PromptPay จำลองสำหรับเดโมเท่านั้น ไม่มีการตัดเงินจริง",
+      topUpConfirm: amount => `ยืนยันเติม ${amount} เหรียญ (จำลอง)`,
+      topUpProcessing: "กำลังเติมเหรียญ…",
+      topUpSuccess: amount => `เติม ${amount} เหรียญเรียบร้อยแล้ว`,
+      topUpLink: "เติมเหรียญเพิ่มที่กระเป๋า →",
     },
     profile: {
       title: "โปรไฟล์",
@@ -820,10 +838,19 @@ export const messages: Record<Locale, Messages> = {
       recentTransactions: "Recent transactions",
       entryCount: n => `${n} ${n === 1 ? "entry" : "entries"}`,
       starterCoins: "Starter KBU Coins",
+      topUpCoins: "PromptPay top-up (demo)",
       salePrefix: "Sale: ",
       purchasePrefix: "Purchase: ",
       campusItem: "Campus item",
       empty: "No transactions yet.",
+      topUpButton: "Top up (PromptPay)",
+      topUpTitle: "Top up KBU Coins via PromptPay QR",
+      topUpSubtitle: "Choose an amount to generate a demo QR code (฿1 = 1 coin)",
+      topUpDemoDisclaimer: "Demo PromptPay QR only — simulated payment, no real money charged.",
+      topUpConfirm: amount => `Confirm +${amount} demo coins`,
+      topUpProcessing: "Adding coins…",
+      topUpSuccess: amount => `Added ${amount} demo coins to your wallet.`,
+      topUpLink: "Top up coins in wallet →",
     },
     profile: {
       title: "Profile",

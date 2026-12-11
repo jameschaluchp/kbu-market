@@ -385,7 +385,16 @@ export function RoomView({
                   <><Gift size={16} strokeWidth={ICON_STROKE} aria-hidden /> {t.room.reserveFree}</>
                 )}
               </Button>}
-            {notice && <Notice {...notice} />}
+            {notice && (
+              <div className="space-y-1">
+                <Notice {...notice} />
+                {notice.error && notice.text.includes("KBU Coins") && (
+                  <Link href="/profile#wallet" className="inline-flex text-xs font-semibold text-primary hover:underline">
+                    {t.wallet.topUpLink}
+                  </Link>
+                )}
+              </div>
+            )}
           </div>}
           {room.status === "LIVE" && !ended && auction && <p className="text-xs text-muted-foreground">{t.room.lateBidNote(LATE_BID_EXTENSION_SECONDS)}</p>}
           {room.status === "LIVE" && room.owner && (
@@ -471,7 +480,16 @@ export function RoomView({
                   </Button>
                 </div>
               )}
-              {notice && <Notice {...notice} />}
+              {notice && (
+              <div className="space-y-1">
+                <Notice {...notice} />
+                {notice.error && notice.text.includes("KBU Coins") && (
+                  <Link href="/profile#wallet" className="inline-flex text-xs font-semibold text-primary hover:underline">
+                    {t.wallet.topUpLink}
+                  </Link>
+                )}
+              </div>
+            )}
             </div>
           )}
         </section>

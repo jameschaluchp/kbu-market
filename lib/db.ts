@@ -88,6 +88,9 @@ export function ensureUserSchema(): Promise<void> {
           WHEN duplicate_object THEN NULL;
         END $$;
       `);
+      await prisma.$executeRawUnsafe(`
+        ALTER TYPE "WalletTransactionType" ADD VALUE IF NOT EXISTS 'TOPUP'
+      `);
     })().catch(error => {
       globalDb.schemaReady = undefined;
       throw error;
