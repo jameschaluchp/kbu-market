@@ -33,8 +33,8 @@ export function BrowseFilterForm({ filters, locale = "th" }: { filters: BrowseFi
       <input aria-label={t.feed.minPrice} name="min" type="number" inputMode="numeric" min={0} max={1_000_000} placeholder={t.feed.minPrice} defaultValue={filters.min} />
       <input aria-label={t.feed.maxPrice} name="max" type="number" inputMode="numeric" min={0} max={1_000_000} placeholder={t.feed.maxPrice} defaultValue={filters.max} />
     </fieldset>
-    <div className="flex items-center gap-3">
-      <Button type="submit" variant="secondary">{t.feed.applyFilters}</Button>
+    <div className="flex items-center gap-3 pt-1">
+      <Button type="submit" variant="soft" className="rounded-full px-4">{t.feed.applyFilters}</Button>
       <Link href={browseLink({ q: filters.q, sort: filters.sort, sale: undefined, campus: undefined, category: undefined, min: undefined, max: undefined })} className="text-sm font-medium text-muted-foreground hover:text-foreground hover:underline">{t.feed.clear}</Link>
     </div>
   </form>;
