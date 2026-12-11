@@ -295,11 +295,17 @@ export async function removeOwnListing(itemId: string, viewerId: string) {
   });
 }
 
-export const TOPUP_AMOUNTS = [100, 500, 1000, 2000] as const;
+export const TOPUP_MIN = 1;
+export const TOPUP_MAX = 100_000;
 
 export async function topUpDemoCoins(userId: string, amount: unknown) {
-  if (typeof amount !== "number" || !TOPUP_AMOUNTS.includes(amount as (typeof TOPUP_AMOUNTS)[number])) {
-    throw new MarketError("Choose a valid top-up amount (฿100, ฿500, ฿1,000, or ฿2,000).", 400);
+  if (
+    typeof amount !== "number" ||
+    !Number.isSafeInteger(amount) ||
+    amount < TOPUP_MIN ||
+    amount > TOPUP_MAX
+  ) {
+    throw new MarketError(`Enter a whole-number top-up amount between ฿${TOPUP_MIN} and ฿${TOPUP_MAX.toLocaleString("en-US")}.`, 400);
   }
   return marketTransaction(async tx => {
     const updated = await tx.user.update({

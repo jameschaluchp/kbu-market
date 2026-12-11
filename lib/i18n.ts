@@ -204,6 +204,8 @@ export interface Messages {
     topUpProcessing: string;
     topUpSuccess: (amount: string) => string;
     topUpLink: string;
+    topUpAmountLabel: string;
+    topUpAmountHint: string;
   };
   profile: {
     title: string;
@@ -539,6 +541,8 @@ export const messages: Record<Locale, Messages> = {
       topUpProcessing: "กำลังเติมเหรียญ…",
       topUpSuccess: amount => `เติม ${amount} เหรียญเรียบร้อยแล้ว`,
       topUpLink: "เติมเหรียญเพิ่มที่กระเป๋า →",
+      topUpAmountLabel: "จำนวนเงิน (฿)",
+      topUpAmountHint: "กรอกจำนวน ฿1 – ฿100,000 หรือเลือกจำนวนด่วน",
     },
     profile: {
       title: "โปรไฟล์",
@@ -872,6 +876,8 @@ export const messages: Record<Locale, Messages> = {
       topUpProcessing: "Adding coins…",
       topUpSuccess: amount => `Added ${amount} demo coins to your wallet.`,
       topUpLink: "Top up coins in wallet →",
+      topUpAmountLabel: "Amount (฿)",
+      topUpAmountHint: "Enter any amount from ฿1 to ฿100,000 or tap a preset",
     },
     profile: {
       title: "Profile",
