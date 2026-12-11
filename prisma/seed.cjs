@@ -53,14 +53,14 @@ async function seed() {
       const bidder = people[(sellerIndex + 1) % people.length];
       const openingBidRequested = index === 2 || index === 4 || index === 12;
       const [wallet] = openingBidRequested ? await tx.$queryRaw`
-        SELECT u."walletBalance" - COALESCE(SUM(leading.amount), 0) AS available
+        SELECT u."walletBalance" - COALESCE(SUM(top_bid.amount), 0) AS available
         FROM "User" u
         LEFT JOIN (
           SELECT DISTINCT ON (b."itemId") b.amount, b."bidderId"
           FROM "Bid" b JOIN "Item" i ON i.id = b."itemId"
           WHERE i.status = 'LIVE'
           ORDER BY b."itemId", b.amount DESC
-        ) leading ON leading."bidderId" = u.id
+        ) top_bid ON top_bid."bidderId" = u.id
         WHERE u.id = ${bidder.id}
         GROUP BY u.id
       ` : [];
