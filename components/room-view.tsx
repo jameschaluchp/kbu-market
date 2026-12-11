@@ -36,10 +36,14 @@ export function RoomView({
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const [pickupPoint, setPickupPoint] = useState(initialRoom.dropOffPoint ?? "");
   const [pickupTime, setPickupTime] = useState(initialRoom.dropOffTime ?? "");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [seenMessages, setSeenMessages] = useState(initialRoom.messages.length);
   const [chatDraft, setChatDraft] = useState("");
   const [chatPending, setChatPending] = useState(false);
   const [chatError, setChatError] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const canChat = room.status === "LIVE" || !!room.partner;
+  const unreadCount = chatOpen ? 0 : Math.max(0, room.messages.length - seenMessages);
   const router = useRouter();
   const latest = useRef(initialRoom);
   const requestNumber = useRef(0);
@@ -94,8 +98,19 @@ export function RoomView({
   }, [room.dropOffPoint, room.dropOffTime]);
 
   useEffect(() => {
+    if (!chatOpen) return;
+    setSeenMessages(room.messages.length);
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [room.messages.length]);
+  }, [chatOpen, room.messages.length]);
+
+  useEffect(() => {
+    if (!chatOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setChatOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [chatOpen]);
 
   useEffect(() => {
     if (ended && room.status === "LIVE") void refresh();
@@ -295,7 +310,7 @@ export function RoomView({
         {room.status === "RESERVED" ? t.room.winnerReserved(room.winnerName) : auction ? t.room.winnerWon(room.winnerName) : t.room.winnerBought(room.winnerName)}
       </p>
         : <p className="text-sm text-muted-foreground">{t.room.noWinningBid}</p>}
-      {room.partner && <div className="grid gap-5 lg:grid-cols-2">
+      {room.partner && <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-3">
           <div className="rounded-md border border-border bg-muted p-3">
             <p className="text-xs text-muted-foreground">{t.room.partnerLineId(room.partner.name)}</p>
@@ -320,117 +335,67 @@ export function RoomView({
             </div>
           )}
 
-          <form
-            className="space-y-3"
-            onSubmit={event => {
-              event.preventDefault();
-              void submit("/drop-off", { point: pickupPoint, time: pickupTime });
-            }}
-          >
+          <Button type="button" variant="outline" onClick={() => setChatOpen(true)} className="w-full sm:w-auto">
+            <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+            {t.room.tradeChatTitle}
+            {room.messages.length > 0 && <span className="text-xs text-muted-foreground">({room.messages.length})</span>}
+          </Button>
+        </div>
+
+        <form
+          className="space-y-3"
+          onSubmit={event => {
+            event.preventDefault();
+            void submit("/drop-off", { point: pickupPoint, time: pickupTime });
+          }}
+        >
+          <label>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+              {t.room.dropOffAt(t.campuses[room.campus])}
+            </span>
+            <select
+              name="point"
+              value={pickupPoint}
+              onChange={event => setPickupPoint(event.target.value)}
+              required
+            >
+              <option value="" disabled>{t.room.chooseDropOff}</option>
+              {dropOffPoints[room.campus].map(point => <option key={point} value={point}>{point}</option>)}
+            </select>
+          </label>
+
+          <div className="space-y-1.5">
             <label>
               <span className="inline-flex items-center gap-1.5">
-                <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-                {t.room.dropOffAt(t.campuses[room.campus])}
+                <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+                {t.room.dropOffTimeLabel}
               </span>
-              <select
-                name="point"
-                value={pickupPoint}
-                onChange={event => setPickupPoint(event.target.value)}
-                required
-              >
-                <option value="" disabled>{t.room.chooseDropOff}</option>
-                {dropOffPoints[room.campus].map(point => <option key={point} value={point}>{point}</option>)}
-              </select>
+              <input
+                name="time"
+                value={pickupTime}
+                onChange={event => setPickupTime(event.target.value)}
+                maxLength={60}
+                placeholder={t.room.dropOffTimePlaceholder}
+              />
             </label>
-
-            <div className="space-y-1.5">
-              <label>
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-                  {t.room.dropOffTimeLabel}
-                </span>
-                <input
-                  name="time"
-                  value={pickupTime}
-                  onChange={event => setPickupTime(event.target.value)}
-                  maxLength={60}
-                  placeholder={t.room.dropOffTimePlaceholder}
-                />
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {t.room.timePresets.map(preset => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setPickupTime(preset)}
-                    className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-border/60"
-                  >
-                    {preset}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <Button type="submit" variant="outline" disabled={pending}>{t.room.saveDropOff}</Button>
-          </form>
-          {notice && <Notice {...notice} />}
-        </div>
-
-        <div className="flex flex-col rounded-md border border-border bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-              <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-              {t.room.tradeChatTitle}
-            </h3>
-            <span className="text-xs text-muted-foreground">{t.room.tradeChatPrivate}</span>
-          </div>
-
-          <div className="max-h-64 min-h-40 flex-1 space-y-2 overflow-y-auto p-3">
-            {room.messages.length ? (
-              room.messages.map(msg => (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${msg.yours ? "items-end" : "items-start"}`}
+            <div className="flex flex-wrap gap-1.5">
+              {t.room.timePresets.map(preset => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setPickupTime(preset)}
+                  className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-border/60"
                 >
-                  <div
-                    className={`max-w-[85%] rounded-lg border px-3 py-2 text-sm break-words ${
-                      msg.yours
-                        ? "border-primary/25 bg-primary/10 text-foreground"
-                        : "border-border bg-muted text-foreground"
-                    }`}
-                  >
-                    <p className="whitespace-pre-wrap">{msg.body}</p>
-                  </div>
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
-                    <span>{msg.yours ? `${msg.senderName}${t.room.youSuffix}` : msg.senderName}</span>
-                    {msg.isSeller && <span className="rounded bg-secondary px-1 py-0.5 text-[10px] font-semibold text-primary">{t.room.seller}</span>}
-                    <span>· {chatTime.format(new Date(msg.createdAt))}</span>
-                  </p>
-                </div>
-              ))
-            ) : (
-              <p className="py-8 text-center text-xs text-muted-foreground">{t.room.tradeChatEmpty}</p>
-            )}
-            <div ref={chatEndRef} />
+                  {preset}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <form onSubmit={sendChat} className="flex items-center gap-2 border-t border-border p-2.5">
-            <input
-              type="text"
-              value={chatDraft}
-              onChange={event => setChatDraft(event.target.value)}
-              maxLength={500}
-              placeholder={t.room.tradeChatPlaceholder}
-              aria-label={t.room.tradeChatPlaceholder}
-              className="min-h-10 min-w-0 flex-1 text-sm"
-            />
-            <Button type="submit" disabled={chatPending || !chatDraft.trim()} className="min-h-10 shrink-0 px-3">
-              <Send size={16} strokeWidth={ICON_STROKE} aria-hidden />
-              <span>{t.room.sendMessage}</span>
-            </Button>
-          </form>
-          {chatError && <p role="alert" className="px-3 pb-2 text-xs text-destructive">{chatError}</p>}
-        </div>
+          <Button type="submit" variant="outline" disabled={pending}>{t.room.saveDropOff}</Button>
+          {notice && <Notice {...notice} />}
+        </form>
       </div>}
     </section>}
 
@@ -452,75 +417,6 @@ export function RoomView({
       </section>
     </div>
 
-    {room.status === "LIVE" && (
-      <section id="item-chat" aria-labelledby="item-chat-heading" className="panel overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-          <h2 id="item-chat-heading" className="flex items-center gap-2 text-base font-semibold">
-            <MessageCircle size={17} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-            {t.room.chatWithSeller}
-          </h2>
-          <span className="text-xs text-muted-foreground">{t.room.chatLiveHint}</span>
-        </div>
-
-        <div className="max-h-64 min-h-28 space-y-2 overflow-y-auto p-4">
-          {room.messages.length ? (
-            room.messages.map(msg => (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${msg.yours ? "items-end" : "items-start"}`}
-              >
-                <div
-                  className={`max-w-[85%] rounded-lg border px-3 py-2 text-sm break-words ${
-                    msg.yours
-                      ? "border-primary/25 bg-primary/10 text-foreground"
-                      : "border-border bg-muted text-foreground"
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap">{msg.body}</p>
-                </div>
-                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <span>{msg.yours ? `${msg.senderName}${t.room.youSuffix}` : msg.senderName}</span>
-                  {msg.isSeller && <span className="rounded bg-secondary px-1 py-0.5 text-[10px] font-semibold text-primary">{t.room.seller}</span>}
-                  <span>· {chatTime.format(new Date(msg.createdAt))}</span>
-                </p>
-              </div>
-            ))
-          ) : (
-            <p className="py-4 text-center text-xs text-muted-foreground">{t.room.tradeChatEmpty}</p>
-          )}
-          <div ref={chatEndRef} />
-        </div>
-
-        {room.signedIn ? (
-          <>
-            <form onSubmit={sendChat} className="flex items-center gap-2 border-t border-border p-3">
-              <input
-                type="text"
-                value={chatDraft}
-                onChange={event => setChatDraft(event.target.value)}
-                maxLength={500}
-                placeholder={t.room.tradeChatPlaceholder}
-                aria-label={t.room.tradeChatPlaceholder}
-                className="min-h-10 min-w-0 flex-1 text-sm"
-              />
-              <Button type="submit" disabled={chatPending || !chatDraft.trim()} className="min-h-10 shrink-0 px-3">
-                <Send size={16} strokeWidth={ICON_STROKE} aria-hidden />
-                <span>{t.room.sendMessage}</span>
-              </Button>
-            </form>
-            {chatError && <p role="alert" className="px-4 pb-3 text-xs text-destructive">{chatError}</p>}
-          </>
-        ) : (
-          <div className="border-t border-border p-3">
-            <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
-              <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-              {t.room.signInToChat}
-            </Link>
-          </div>
-        )}
-      </section>
-    )}
-
     {auction && <section id="bid-activity" className="panel space-y-2 p-4">
       <h2>{t.room.bidActivity}</h2>
       {room.bids.length ? <ol className="max-h-72 divide-y divide-border overflow-auto">
@@ -539,6 +435,113 @@ export function RoomView({
       <div className="min-w-0 flex-1 text-sm"><strong>{t.room.outbidTitle}</strong><p>{t.room.outbidBody(baht(room.price))}</p></div>
       <button className="grid size-10 place-items-center rounded-md hover:bg-muted" aria-label="Dismiss notification" onClick={() => setOutbid(false)}><X size={18} strokeWidth={ICON_STROKE} aria-hidden /></button>
     </div>}
+
+    {canChat && (
+      <>
+        {chatOpen && (
+          <section
+            role="dialog"
+            aria-label={room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}
+            className="panel fixed right-4 bottom-32 z-40 flex w-[min(calc(100vw-2rem),360px)] flex-col overflow-hidden shadow-xl md:bottom-22"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3.5 py-2.5">
+              <div className="min-w-0">
+                <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+                  <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
+                  <span className="truncate">{room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}</span>
+                </h2>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {room.partner ? `${room.partner.name} · ${t.room.tradeChatPrivate}` : `${room.seller.name} · ${t.room.chatLiveHint}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setChatOpen(false)}
+                aria-label="Close chat"
+                className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X size={17} strokeWidth={ICON_STROKE} aria-hidden />
+              </button>
+            </div>
+
+            <div className="max-h-72 min-h-44 space-y-2 overflow-y-auto bg-background p-3">
+              {room.messages.length ? (
+                room.messages.map(msg => (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${msg.yours ? "items-end" : "items-start"}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-lg border px-3 py-2 text-sm break-words ${
+                        msg.yours
+                          ? "border-primary/25 bg-primary/10 text-foreground"
+                          : "border-border bg-muted text-foreground"
+                      }`}
+                    >
+                      <p className="whitespace-pre-wrap">{msg.body}</p>
+                    </div>
+                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <span>{msg.yours ? `${msg.senderName}${t.room.youSuffix}` : msg.senderName}</span>
+                      {msg.isSeller && <span className="rounded bg-secondary px-1 py-0.5 text-[10px] font-semibold text-primary">{t.room.seller}</span>}
+                      <span>· {chatTime.format(new Date(msg.createdAt))}</span>
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className="py-10 text-center text-xs text-muted-foreground">{t.room.tradeChatEmpty}</p>
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            {room.signedIn ? (
+              <div className="border-t border-border bg-card p-2.5">
+                <form onSubmit={sendChat} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={chatDraft}
+                    onChange={event => setChatDraft(event.target.value)}
+                    maxLength={500}
+                    placeholder={t.room.tradeChatPlaceholder}
+                    aria-label={t.room.tradeChatPlaceholder}
+                    className="min-h-10 min-w-0 flex-1 text-sm"
+                  />
+                  <Button type="submit" disabled={chatPending || !chatDraft.trim()} className="min-h-10 shrink-0 px-3" aria-label={t.room.sendMessage}>
+                    <Send size={16} strokeWidth={ICON_STROKE} aria-hidden />
+                  </Button>
+                </form>
+                {chatError && <p role="alert" className="mt-1.5 text-xs text-destructive">{chatError}</p>}
+              </div>
+            ) : (
+              <div className="border-t border-border bg-card p-3">
+                <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ className: "w-full" })}>
+                  <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden />
+                  {t.room.signInToChat}
+                </Link>
+              </div>
+            )}
+          </section>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setChatOpen(open => !open)}
+          aria-expanded={chatOpen}
+          aria-label={room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}
+          className="fixed right-4 bottom-18 z-40 inline-flex size-13 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:bg-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:bottom-6"
+        >
+          {chatOpen ? (
+            <X size={20} strokeWidth={ICON_STROKE} aria-hidden />
+          ) : (
+            <MessageCircle size={20} strokeWidth={ICON_STROKE} aria-hidden />
+          )}
+          {!chatOpen && (unreadCount > 0 || room.messages.length > 0) && (
+            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full border border-border bg-card px-1 text-[11px] font-bold text-foreground tabular-nums shadow-xs">
+              {unreadCount > 0 ? unreadCount : room.messages.length}
+            </span>
+          )}
+        </button>
+      </>
+    )}
   </div>;
 }
 
