@@ -8,6 +8,12 @@ import { getViewer } from "@/lib/session";
 export const metadata: Metadata = {
   title: { default: "KBU Market", template: "%s | KBU Market" },
   description: "A second-hand marketplace for students at Kasem Bundit University.",
+  openGraph: {
+    title: "KBU Market",
+    description: "Buy, bid, and pass it on across Romklao and Pattanakarn campuses.",
+    siteName: "KBU Market",
+    type: "website",
+  },
 };
 export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 

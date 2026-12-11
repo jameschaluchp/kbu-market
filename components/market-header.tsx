@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { categories, coins } from "@/lib/catalog";
 import { browseLink, readBrowseFilters } from "@/lib/browse";
 import { Button } from "@/components/ui/button";
+import { KbuLogo } from "@/components/logo";
 
 export function MarketHeader({ balance }: { balance: number | null }) {
   const path = usePathname();
@@ -15,9 +16,8 @@ export function MarketHeader({ balance }: { balance: number | null }) {
 
   return <header className="border-b border-border bg-card">
     <div className="page-shell grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-2 py-2 sm:gap-x-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:py-3">
-      <Link href="/" className="flex w-fit items-center gap-2 whitespace-nowrap text-xl font-bold tracking-tight">
-        <span aria-hidden className="grid size-8 place-items-center rounded-md bg-primary text-lg text-primary-foreground">K</span>
-        KBU Market
+      <Link href="/" className="flex w-fit items-center whitespace-nowrap" aria-label="KBU Market home">
+        <KbuLogo size={32} />
       </Link>
       <nav aria-label="Account and selling" className="flex min-w-0 items-center justify-end gap-3 whitespace-nowrap text-xs sm:gap-4 sm:text-sm lg:order-3">
         <Link href="/impact" className="hidden hover:underline md:inline">Impact</Link>

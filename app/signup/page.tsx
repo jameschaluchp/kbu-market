@@ -1,3 +1,4 @@
+import { KbuLogo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { campuses } from "@/lib/catalog";
@@ -18,8 +19,8 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
   }) : [];
   return <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-[1.5fr_1fr]">
     <section className="panel space-y-5 p-5 sm:p-7">
-      <div className="space-y-2">
-
+      <div className="space-y-3">
+        <KbuLogo size={36} showTagline />
         <h1>Create a KBU Market account</h1>
         <p className="text-sm text-muted-foreground">Use your KBU student ID to join. This demo checks the ID format and gives you 2,000 demo KBU Coins.</p>
       </div>
