@@ -1,64 +1,77 @@
 import Link from "next/link";
-import { ArrowUpRight, CirclePlus, Search, Zap } from "lucide-react";
-import { Prisma } from "@prisma/client";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import type { Prisma } from "@prisma/client";
 import { Feed } from "@/components/feed";
+import { BrowseFilterForm } from "@/components/browse-filters";
+import { browseLink, readBrowseFilters } from "@/lib/browse";
 import { categories } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
 import { settleExpired } from "@/lib/market";
 import { getViewer } from "@/lib/session";
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
-  const params = await searchParams;
-  const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
-  const category = typeof params.category === "string" && Object.hasOwn(categories, params.category)
-    ? params.category as keyof typeof categories : undefined;
+export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const filters = readBrowseFilters(await searchParams);
+  const { q, category, sale, campus, min, max, sort } = filters;
   const viewer = await getViewer();
   await settleExpired();
   const where: Prisma.ItemWhereInput = {
-    status: "LIVE", category,
+    status: "LIVE", category, saleType: sale, campus,
     ...(q && { OR: [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] }),
   };
-  const active = await prisma.item.findMany({
+  const invalidRange = min !== undefined && max !== undefined && min > max;
+  if (min !== undefined || max !== undefined) {
+    // A listing's displayed price is its highest bid, or its opening price before any bids.
+    where.AND = [{
+      OR: [
+        { bids: { none: {} }, startPrice: { gte: min, lte: max } },
+        { bids: { some: { amount: { gte: min } }, ...(max === undefined ? {} : { none: { amount: { gt: max } } }) } },
+      ],
+    }];
+  }
+  const active = invalidRange ? [] : await prisma.item.findMany({
     where,
     include: { seller: { select: { faculty: true } }, bids: { orderBy: { amount: "desc" }, take: 1 }, _count: { select: { bids: true } } },
-    orderBy: [{ endsAt: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }, { id: "asc" }],
-    take: 60,
+    orderBy: sort === "new"
+      ? [{ createdAt: "desc" }, { id: "asc" }]
+      : [{ endsAt: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }, { id: "asc" }],
+    take: 61,
   });
-  const items = active.map(item => ({
-    id: item.id, title: item.title, campus: item.campus, faculty: item.seller.faculty, photoUrl: item.photoUrl,
+  const items = active.slice(0, 60).map(item => ({
+    id: item.id, title: item.title, category: item.category, campus: item.campus, faculty: item.seller.faculty, photoUrl: item.photoUrl,
     saleType: item.saleType, endsAt: item.endsAt?.toISOString() ?? null, isDemo: item.isDemo,
     price: item.bids[0]?.amount ?? item.startPrice, bidCount: item._count.bids, own: viewer?.id === item.sellerId,
   }));
 
-  return <div className="space-y-6">
-    <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary-dark to-primary px-5 py-5 text-primary-foreground sm:px-10 sm:py-11">
-      <div aria-hidden className="absolute -top-20 -right-25 size-75 rounded-full border-32 border-white/10 sm:size-100" />
-      <div aria-hidden className="absolute -right-12 -bottom-38 size-65 rounded-full bg-white/10 sm:right-24" />
-      <div className="relative max-w-xl">
-        <Badge className="mb-3 bg-white/15 text-white">Life at KBU</Badge>
-        <h1 className="text-3xl sm:text-5xl">Find it on campus.</h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">Trade second-hand finds with students at Romklao and Pattanakarn.</p>
-        <Link href="/post" className={buttonVariants({ className: "mt-5 hidden bg-accent text-accent-foreground hover:bg-accent/90 sm:inline-flex" })}><CirclePlus size={17} aria-hidden /> Post an item <ArrowUpRight size={15} aria-hidden /></Link>
-      </div>
-    </section>
+  const tabs = [
+    { href: browseLink(filters, { sort: undefined, sale: sale === "PASS_IT_ON" ? undefined : sale }), label: "Ending soon", active: !sort && sale !== "PASS_IT_ON" },
+    { href: browseLink(filters, { sort: "new", sale: sale === "PASS_IT_ON" ? undefined : sale }), label: "Newly listed", active: sort === "new" && sale !== "PASS_IT_ON" },
+    { href: browseLink(filters, { sale: "PASS_IT_ON", sort: undefined }), label: "Free items", active: sale === "PASS_IT_ON" },
+  ];
+  const filterKey = browseLink(filters);
+  const count = [category, sale, campus, min, max].filter(value => value !== undefined).length;
 
-    <section aria-labelledby="feed-title" className="space-y-4">
-      <div className="flex items-end justify-between gap-3">
-        <div className="flex items-center gap-2"><Zap size={21} className="text-primary" aria-hidden /><h2 id="feed-title">Live marketplace</h2></div>
-        <p className="shrink-0 text-xs font-bold text-muted-foreground">{items.length === 60 ? "60+" : items.length} {items.length === 1 ? "listing" : "listings"}</p>
+  return <div className="grid gap-6 lg:grid-cols-[205px_minmax(0,1fr)]">
+    <aside aria-label="Filters" className="hidden border-r border-border pr-5 lg:block">
+      <h2 className="mb-4">Filters</h2>
+      <BrowseFilterForm key={filterKey} filters={filters} />
+    </aside>
+    <section aria-labelledby="feed-title" className="min-w-0 space-y-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 id="feed-title" className="break-words">{q ? `Results for “${q}”` : category ? categories[category] : "Browse listings"}</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">{active.length > 60 ? "60+" : items.length} {items.length === 1 ? "listing" : "listings"}</p>
+        </div>
+        <Link href="/post" className="hidden shrink-0 text-sm font-semibold hover:underline sm:block">Post item</Link>
       </div>
-      <form className="panel grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(180px,0.45fr)_auto]">
-        <label className="col-span-2 sm:col-span-1">Search<input type="search" name="q" defaultValue={q} placeholder="Try calculator or uniform" maxLength={100} /></label>
-        <label>Category<select name="category" defaultValue={category ?? ""}>
-          <option value="">All categories</option>
-          {Object.entries(categories).map(([key, value]) => <option key={key} value={key}>{value}</option>)}
-        </select></label>
-        <Button type="submit"><Search size={16} aria-hidden /> Find items</Button>
-      </form>
+      <details className="panel lg:hidden">
+        <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-semibold">Filters{count ? ` (${count})` : ""}</summary>
+        <div className="border-t border-border p-3"><BrowseFilterForm key={filterKey} filters={filters} /></div>
+      </details>
+      <nav aria-label="Listing views" className="flex gap-5 border-b border-border text-sm">
+        {tabs.map(tab => <Link key={tab.label} href={tab.href} aria-current={tab.active ? "page" : undefined}
+          className={"border-b-2 py-2.5 hover:underline " + (tab.active ? "border-primary font-semibold" : "border-transparent text-muted-foreground")}>{tab.label}</Link>)}
+      </nav>
       {items.length ? <Feed items={items} serverTime={Date.now()} signedIn={!!viewer} />
-        : <div className="panel space-y-3 p-7"><h2>No live listings match</h2><Link href="/" className={buttonVariants({ variant: "outline" })}>Clear filters</Link></div>}
+        : <div className="py-6"><h2>{invalidRange ? "Check the price range" : "No listings match"}</h2><Link href="/" className="mt-2 inline-block text-sm underline">Browse all listings</Link></div>}
     </section>
   </div>;
 }

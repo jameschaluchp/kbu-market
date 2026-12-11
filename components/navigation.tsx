@@ -12,17 +12,15 @@ const links = [
   { href: "/profile", text: "Profile", Icon: UserRound },
 ];
 
-export function Navigation({ mobile = false }: { mobile?: boolean }) {
+export function Navigation() {
   const pathname = usePathname();
-  return <nav aria-label={mobile ? "Mobile navigation" : "Main navigation"} className={mobile
-    ? "fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
-    : "hidden items-center gap-1 md:flex"}>
+  return <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card px-2 pb-[env(safe-area-inset-bottom)] md:hidden">
     {links.map(({ href, text, Icon }) => {
       const active = pathname === href || (href === "/" && pathname.startsWith("/items/"));
       return <Link key={href} href={href} aria-current={active ? "page" : undefined}
-        className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 font-extrabold md:px-3 md:text-sm",
-          mobile && "flex-col gap-0.5 text-[11px]", active ? "bg-secondary text-primary" : "text-muted-foreground hover:bg-muted")}>
-        <Icon size={mobile ? 19 : 16} aria-hidden /> {text}
+        className={cn("flex min-h-13 flex-col items-center justify-center gap-0.5 border-t-2 text-xs",
+          active ? "border-primary font-semibold" : "border-transparent text-muted-foreground hover:bg-muted")}>
+        <Icon size={17} aria-hidden />{text}
       </Link>;
     })}
   </nav>;
