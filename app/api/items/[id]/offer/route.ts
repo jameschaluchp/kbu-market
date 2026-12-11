@@ -1,3 +1,4 @@
+import { notifyListing } from "@/lib/live";
 import { makeOffer, parseOffer } from "@/lib/market";
 import { marketResponse } from "@/lib/market-response";
 import { getViewer, sameOrigin } from "@/lib/session";
@@ -10,6 +11,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { id } = await params;
     const offer = parseOffer(await request.json().catch(() => null));
     const result = await makeOffer(id, viewer, offer);
+    notifyListing(id);
     return Response.json(result);
   } catch (error) {
     return marketResponse(error);
