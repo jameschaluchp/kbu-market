@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { Feed } from "@/components/feed";
 import { BrowseFilterForm } from "@/components/browse-filters";
@@ -60,10 +61,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <h1 id="feed-title" className="break-words">{q ? `Results for “${q}”` : category ? categories[category] : "Browse listings"}</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">{active.length > 60 ? "60+" : items.length} {items.length === 1 ? "listing" : "listings"}</p>
         </div>
-        <Link href="/post" className="hidden shrink-0 text-sm font-semibold hover:underline sm:block">Post item</Link>
+
       </div>
-      <details className="panel lg:hidden">
-        <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-semibold">Filters{count ? ` (${count})` : ""}</summary>
+      <details className="panel group lg:hidden">
+        <summary className="flex min-h-10 cursor-pointer items-center justify-between px-3 text-sm font-semibold">Filters{count ? ` (${count})` : ""}<ChevronDown size={15} aria-hidden className="text-muted-foreground group-open:rotate-180" /></summary>
         <div className="border-t border-border p-3"><BrowseFilterForm key={filterKey} filters={filters} /></div>
       </details>
       <nav aria-label="Listing views" className="flex gap-5 border-b border-border text-sm">

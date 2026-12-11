@@ -119,62 +119,64 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
     </div>
 
     <div className="grid items-start gap-x-7 gap-y-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div className="row-start-2 min-w-0 md:col-start-1 md:row-span-3 md:row-start-1">
+      <div className="row-start-2 min-w-0 md:col-start-1 md:row-start-1">
         <ItemGallery url={room.photoUrl} category={room.category} title={room.title} />
       </div>
-      <section className="row-start-1 min-w-0 space-y-2 md:col-start-2">
-        <h1 className="break-words">{room.title}</h1>
-        <p className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
-          <span>Condition: <strong className="font-medium text-foreground">{conditions[room.condition]}</strong></span>
-          <span>· {categories[room.category]}</span>
-          {room.isDemo && <span>· Demo data</span>}
-        </p>
-      </section>
-      <section className="panel space-y-1 p-3 md:col-start-2">
-        <p className="text-xs text-muted-foreground">Seller</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="break-words text-sm font-semibold">{room.seller.name}</p>
-          {room.seller.verified && <Badge><ShieldCheck size={13} aria-hidden /> KBU Verified</Badge>}
-        </div>
-        <p className="break-words text-sm text-muted-foreground">{campuses[room.campus]} · {room.seller.faculty}</p>
-      </section>
-      <section aria-label="Price and offers" className="panel space-y-3 p-4 md:col-start-2">
-        <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
-          <div>
-            <p className="text-sm text-muted-foreground">{room.status === "SOLD" ? "Final price" : auction ? room.bidCount ? "Current bid" : "Starting bid" : "Price"}</p>
-            <p className="mt-0.5 text-3xl leading-tight font-bold tabular-nums">
-              {room.price === 0 ? "Free" : <>{coins(room.price)} <span className="text-sm font-normal text-muted-foreground">coins</span></>}
-            </p>
+      <div className="contents md:col-start-2 md:row-start-1 md:grid md:gap-3">
+        <section className="row-start-1 min-w-0 space-y-2">
+          <h1 className="break-words">{room.title}</h1>
+          <p className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+            <span>Condition: <strong className="font-medium text-foreground">{conditions[room.condition]}</strong></span>
+            <span>· {categories[room.category]}</span>
+            {room.isDemo && <span>· Demo data</span>}
+          </p>
+        </section>
+        <section className="panel row-start-4 space-y-1 p-3 md:row-start-2">
+          <p className="text-xs text-muted-foreground">Seller</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="break-words text-sm font-semibold">{room.seller.name}</p>
+            {room.seller.verified && <Badge><ShieldCheck size={13} aria-hidden /> KBU Verified</Badge>}
           </div>
-          {auction && <div className="text-right text-sm text-muted-foreground">
-            <a href="#bid-activity" className="underline underline-offset-2">{room.bidCount} {room.bidCount === 1 ? "bid" : "bids"}</a>
-            {room.endsAt && <p className="mt-1 font-semibold text-foreground tabular-nums">{room.status === "LIVE" && !ended ? remaining(room.endsAt, now) + " left" : "Ended"}</p>}
+          <p className="break-words text-sm text-muted-foreground">{campuses[room.campus]} · {room.seller.faculty}</p>
+        </section>
+        <section aria-label="Price and offers" className="panel row-start-3 space-y-3 p-4">
+          <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
+            <div>
+              <p className="text-sm text-muted-foreground">{room.status === "SOLD" ? "Final price" : auction ? room.bidCount ? "Current bid" : "Starting bid" : "Price"}</p>
+              <p className="mt-0.5 text-3xl leading-tight font-bold tabular-nums">
+                {room.price === 0 ? "Free" : <>{coins(room.price)} <span className="text-sm font-normal text-muted-foreground">{room.price === 1 ? "coin" : "coins"}</span></>}
+              </p>
+            </div>
+            {auction && <div className="text-right text-sm text-muted-foreground">
+              <a href="#bid-activity" className="underline underline-offset-2">{room.bidCount} {room.bidCount === 1 ? "bid" : "bids"}</a>
+              {room.endsAt && <p className="mt-1 font-semibold text-foreground tabular-nums">{room.status === "LIVE" && !ended ? remaining(room.endsAt, now) + " left" : "Ended"}</p>}
+            </div>}
+          </div>
+          {room.status === "LIVE" && room.leading && <p className="text-sm font-semibold">You’re the highest bidder</p>}
+          {room.status === "LIVE" && !room.owner && <div className="space-y-2 border-t border-border pt-3">
+            {ended ? <p role="status" className="text-sm">Closing auction…</p>
+              : !room.signedIn ? <Link className={buttonVariants({ className: "w-full" })} href={"/signup?returnTo=" + encodeURIComponent(href)}>
+                Sign in to {auction ? "bid" : room.saleType === "BUY_NOW" ? "buy" : "reserve"}
+              </Link>
+              : auction ? <>
+                <form onSubmit={bid} className="flex items-end gap-2">
+                  <label className="min-w-0 flex-1">Bid amount <span className="sr-only">in KBU Coins</span>
+                    <input name="amount" type="number" inputMode="numeric" min={room.minimum} max={1_000_000} required placeholder={String(room.minimum)} />
+                  </label>
+                  <Button type="submit" disabled={pending}>Place bid</Button>
+                </form>
+                {room.saleType === "FLASH_AUCTION" && <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+5 coins</Button>
+                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+10 coins</Button>
+                </div>}
+              </> : <Button className="w-full" disabled={pending} onClick={() => submit("/offer", { kind: room.saleType === "BUY_NOW" ? "buy" : "reserve" })}>
+                {room.saleType === "BUY_NOW" ? "Buy It Now" : "Reserve for free"}
+              </Button>}
+            {notice && <Notice {...notice} />}
           </div>}
-        </div>
-        {room.status === "LIVE" && room.leading && <p className="text-sm font-semibold">You’re the highest bidder</p>}
-        {room.status === "LIVE" && !room.owner && <div className="space-y-2 border-t border-border pt-3">
-          {ended ? <p role="status" className="text-sm">Closing auction…</p>
-            : !room.signedIn ? <Link className={buttonVariants({ className: "w-full" })} href={"/signup?returnTo=" + encodeURIComponent(href)}>
-              Sign in to {auction ? "bid" : room.saleType === "BUY_NOW" ? "buy" : "reserve"}
-            </Link>
-            : auction ? <>
-              <form onSubmit={bid} className="flex items-end gap-2">
-                <label className="min-w-0 flex-1">Bid amount <span className="sr-only">in KBU Coins</span>
-                  <input name="amount" type="number" inputMode="numeric" min={room.minimum} max={1_000_000} required placeholder={String(room.minimum)} />
-                </label>
-                <Button type="submit" disabled={pending}>Place bid</Button>
-              </form>
-              {room.saleType === "FLASH_AUCTION" && <div className="flex flex-wrap gap-2">
-                <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+5 coins</Button>
-                <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+10 coins</Button>
-              </div>}
-            </> : <Button className="w-full" disabled={pending} onClick={() => submit("/offer", { kind: room.saleType === "BUY_NOW" ? "buy" : "reserve" })}>
-              {room.saleType === "BUY_NOW" ? "Buy It Now" : "Reserve for free"}
-            </Button>}
-          {notice && <Notice {...notice} />}
-        </div>}
-        {room.status === "LIVE" && !ended && auction && <p className="text-xs text-muted-foreground">A bid in the final {LATE_BID_EXTENSION_SECONDS} seconds adds {LATE_BID_EXTENSION_SECONDS} seconds.</p>}
-      </section>
+          {room.status === "LIVE" && !ended && auction && <p className="text-xs text-muted-foreground">A bid in the final {LATE_BID_EXTENSION_SECONDS} seconds adds {LATE_BID_EXTENSION_SECONDS} seconds.</p>}
+        </section>
+      </div>
     </div>
 
     {room.status !== "LIVE" && <section className="panel space-y-3 p-4">
@@ -205,7 +207,7 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
       {room.partner && notice && <Notice {...notice} />}
     </section>}
 
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <section className="panel min-w-0 space-y-2 p-4">
         <h2>Description</h2>
         <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{room.description}</p>

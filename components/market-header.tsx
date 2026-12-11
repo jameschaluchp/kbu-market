@@ -26,8 +26,8 @@ export function MarketHeader({ balance }: { balance: number | null }) {
           <span className="sm:hidden">Profile</span><span className="hidden sm:inline">{coins(balance)} coins</span>
         </Link>}
       </nav>
-      <form action="/" role="search" aria-label="Marketplace search" className="col-span-2 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,7rem)_2.75rem] overflow-hidden rounded-md border border-foreground sm:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_6rem] lg:order-2 lg:col-span-1">
-        <input key={filters.q} name="q" type="search" aria-label="Search listings" placeholder="Search listings" defaultValue={filters.q} maxLength={100} className="min-h-11 rounded-none border-0 text-base" />
+      <form action="/" role="search" aria-label="Marketplace search" className="col-span-2 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,7.75rem)_2.75rem] overflow-hidden rounded-md border border-foreground sm:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_6rem] lg:order-2 lg:col-span-1">
+        <input key={filters.q} name="q" type="search" aria-label="Search listings" placeholder="Search listings" defaultValue={filters.q} maxLength={100} className="min-h-11 rounded-none border-0 text-base focus-visible:-outline-offset-2" />
         <select key={filters.category} name="category" aria-label="Search category" defaultValue={filters.category ?? ""} className="min-h-11 truncate rounded-none border-0 border-l border-border pl-2 text-xs sm:text-sm">
           <option value="">All categories</option>
           {Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}

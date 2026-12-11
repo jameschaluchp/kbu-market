@@ -68,7 +68,7 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
     }
   }
 
-  return <article className="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] items-start gap-3 py-3 md:grid-cols-1 md:gap-2 md:py-0">
+  return <article className="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] content-start items-start gap-3 py-3 md:grid-cols-1 md:gap-2 md:py-0">
     <Link href={href} aria-label={"View " + item.title} tabIndex={-1} className="block aspect-square w-full overflow-hidden rounded-md border border-border bg-muted">
       <ListingPhoto url={item.photoUrl} category={item.category} eager={eager} />
     </Link>
@@ -79,7 +79,7 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
       </div>
       <Link href={href} className="line-clamp-2 break-words text-sm font-medium leading-snug hover:underline md:text-base">{item.title}</Link>
       <p className="text-xl leading-tight font-bold tabular-nums md:text-[1.375rem]">
-        {item.saleType === "PASS_IT_ON" ? "Free" : <>{coins(item.price)} <span className="text-xs font-normal text-muted-foreground">coins</span></>}
+        {item.saleType === "PASS_IT_ON" ? "Free" : <>{coins(item.price)} <span className="text-xs font-normal text-muted-foreground">{item.price === 1 ? "coin" : "coins"}</span></>}
       </p>
       {item.endsAt && <p className="text-xs text-muted-foreground tabular-nums">
         {item.bidCount} {item.bidCount === 1 ? "bid" : "bids"} · {timeLeft && timeLeft > 0 ? remaining(item.endsAt, now) + " left" : "Ended"}
