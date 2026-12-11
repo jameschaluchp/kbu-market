@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CirclePlus, Search, Sprout, Wallet } from "lucide-react";
+import { CirclePlus, Search, Shield, Sprout, Wallet } from "lucide-react";
 import { categories, coins } from "@/lib/catalog";
 import { browseLink, readBrowseFilters } from "@/lib/browse";
 import { Button } from "@/components/ui/button";
 import { CategoryIcon, ICON_STROKE } from "@/components/icons";
 import { KbuLogo } from "@/components/logo";
 
-export function MarketHeader({ balance }: { balance: number | null }) {
+export function MarketHeader({ balance, isAdmin = false }: { balance: number | null; isAdmin?: boolean }) {
   const path = usePathname();
   const query = useSearchParams();
   const filters = readBrowseFilters(path === "/" ? Object.fromEntries(query) : {});
@@ -21,6 +21,12 @@ export function MarketHeader({ balance }: { balance: number | null }) {
         <KbuLogo size={32} />
       </Link>
       <nav aria-label="Account and selling" className="flex min-w-0 items-center justify-end gap-3 whitespace-nowrap text-xs sm:gap-4 sm:text-sm lg:order-3">
+        {isAdmin && (
+          <Link href="/admin" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+            <Shield size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+            Admin
+          </Link>
+        )}
         <Link href="/impact" className="hidden items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline md:inline-flex">
           <Sprout size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
           Impact

@@ -72,6 +72,25 @@ export async function settleExpired(itemId?: string) {
   });
 }
 
+export async function endAuctionNow(itemId: string) {
+  return marketTransaction(async tx => {
+    const item = await tx.item.findUnique({ where: { id: itemId } });
+    if (!item) throw new MarketError("Listing not found.", 404);
+    if (!isAuction(item)) throw new MarketError("Only auctions can be ended early.", 400);
+    if (item.status !== "LIVE") throw new MarketError("This auction is already closed.", 409);
+    const bid = await leadingBid(tx, item.id);
+    if (bid) {
+      await transfer(tx, item, bid.bidderId, bid.amount);
+      return { status: "SOLD" as const, message: `Auction ended and awarded for ${baht(bid.amount)}.` };
+    }
+    await tx.item.update({
+      where: { id: item.id },
+      data: { status: "ENDED", settledAt: new Date(), endsAt: new Date() },
+    });
+    return { status: "ENDED" as const, message: "Auction ended with no bids." };
+  });
+}
+
 export type Offer =
   | { kind: "bid"; amount: number }
   | { kind: "quick"; increment: 5 | 10 }

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { MarketHeader } from "@/components/market-header";
 import { Navigation } from "@/components/navigation";
+import { isAdminUser } from "@/lib/auth";
 import { getViewer } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const viewer = await getViewer();
   return <html lang="en"><body>
-    <Suspense fallback={null}><MarketHeader balance={viewer?.walletBalance ?? null} /></Suspense>
+    <Suspense fallback={null}><MarketHeader balance={viewer?.walletBalance ?? null} isAdmin={isAdminUser(viewer)} /></Suspense>
     <main className="page-shell pt-4 pb-20 sm:pt-6 md:pb-10">{children}</main>
     <Navigation />
   </body></html>;
