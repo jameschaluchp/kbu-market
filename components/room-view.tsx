@@ -17,7 +17,15 @@ import { ItemGallery } from "./item-gallery";
 
 const date = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Bangkok" });
 
-export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?: ReactNode }) {
+export function RoomView({
+  initialRoom,
+  sharing,
+  demoLogin = true,
+}: {
+  initialRoom: Room;
+  sharing?: ReactNode;
+  demoLogin?: boolean;
+}) {
   const [room, setRoom] = useState(initialRoom);
   const [outbid, setOutbid] = useState(false);
   const [pending, setPending] = useState(false);
@@ -179,9 +187,24 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
           {room.status === "LIVE" && room.leading && <p className="text-sm font-semibold">You’re the highest bidder</p>}
           {room.status === "LIVE" && !room.owner && <div className="space-y-2 border-t border-border pt-3">
             {ended ? <p role="status" className="text-sm">Closing auction…</p>
-              : !room.signedIn ? <Link className={buttonVariants({ className: "w-full" })} href={"/signup?returnTo=" + encodeURIComponent(href)}>
-                Sign in to {auction ? "bid" : room.saleType === "BUY_NOW" ? "buy" : "reserve"}
-              </Link>
+              : !room.signedIn ? <div className="space-y-2">
+                {demoLogin && (
+                  <form method="post" action="/api/session">
+                    <input type="hidden" name="guestJudge" value="1" />
+                    <input type="hidden" name="returnTo" value={href} />
+                    <Button type="submit" className="w-full">
+                      <BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden />
+                      Join as guest judge (2,000 demo coins)
+                    </Button>
+                  </form>
+                )}
+                <Link
+                  className={buttonVariants({ variant: demoLogin ? "outline" : "default", className: "w-full" })}
+                  href={"/signup?returnTo=" + encodeURIComponent(href)}
+                >
+                  Sign in to {auction ? "bid" : room.saleType === "BUY_NOW" ? "buy" : "reserve"}
+                </Link>
+              </div>
               : auction ? <>
                 <form onSubmit={bid} className="flex items-end gap-2">
                   <label className="min-w-0 flex-1">Bid amount (฿)

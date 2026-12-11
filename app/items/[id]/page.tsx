@@ -19,5 +19,6 @@ export default async function Listing({ params }: { params: Promise<{ id: string
       {auction && <AuctionShare url={shareUrl} />}
     </div>
   ) : null;
-  return <RoomView key={room.id} initialRoom={room} sharing={sharing} />;
+  const demoLogin = process.env.DEMO_LOGIN !== "0";
+  return <RoomView key={room.id} initialRoom={room} sharing={sharing} demoLogin={demoLogin} />;
 }

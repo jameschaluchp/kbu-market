@@ -16,8 +16,11 @@ const errors: Record<string, string> = {
 export default async function Signup({ searchParams }: { searchParams: Promise<{ returnTo?: string; error?: string }> }) {
   const params = await searchParams;
   const returnTo = safeReturn(params.returnTo);
-  const demos = process.env.DEMO_LOGIN === "1" ? await prisma.user.findMany({
-    where: { isDemo: true }, select: { id: true, name: true, campus: true }, orderBy: { name: "asc" },
+  const demoEnabled = process.env.DEMO_LOGIN !== "0";
+  const demos = demoEnabled ? await prisma.user.findMany({
+    where: { isDemo: true, id: { startsWith: "demo-" } },
+    select: { id: true, name: true, campus: true },
+    orderBy: { name: "asc" },
   }) : [];
   return <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-[1.5fr_1fr]">
     <section className="panel space-y-5 p-5 sm:p-7">
@@ -40,20 +43,31 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
         <Button type="submit">Create account</Button>
       </form>
     </section>
-    {!!demos.length && <section className="panel h-fit space-y-3 p-5">
-      <Badge>Demo data</Badge><h2>Sign in with a demo account</h2>
-
-      {demos.map(demo => <form key={demo.id} method="post" action="/api/session">
+    {demoEnabled && <section className="panel h-fit space-y-3 p-5">
+      <Badge>Demo data</Badge>
+      <h2>Quick demo sign-in</h2>
+      <form method="post" action="/api/session">
         <input type="hidden" name="returnTo" value={returnTo} />
-        <input type="hidden" name="demoId" value={demo.id} />
-        <Button variant="outline" type="submit" className="w-full justify-between">
-          <span>{demo.name}</span>
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden />
-            {campuses[demo.campus]}
-          </span>
+        <input type="hidden" name="guestJudge" value="1" />
+        <Button type="submit" className="w-full">
+          <BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden />
+          Join as guest judge
         </Button>
-      </form>)}
+      </form>
+      {!!demos.length && <div className="space-y-2 border-t border-border pt-3">
+        <p className="text-xs text-muted-foreground">Or pick a preset student account:</p>
+        {demos.map(demo => <form key={demo.id} method="post" action="/api/session">
+          <input type="hidden" name="returnTo" value={returnTo} />
+          <input type="hidden" name="demoId" value={demo.id} />
+          <Button variant="outline" type="submit" className="w-full justify-between">
+            <span>{demo.name}</span>
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden />
+              {campuses[demo.campus]}
+            </span>
+          </Button>
+        </form>)}
+      </div>}
     </section>}
   </div>;
 }
