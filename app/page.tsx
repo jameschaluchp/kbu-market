@@ -8,7 +8,7 @@ import { BrowseFilterForm } from "@/components/browse-filters";
 import { DemoBanner } from "@/components/demo-banner";
 import { browseLink, readBrowseFilters } from "@/lib/browse";
 import { categories } from "@/lib/catalog";
-import { prisma } from "@/lib/db";
+import { ensureUserSchema, prisma } from "@/lib/db";
 import { getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale-server";
 import { settleExpired } from "@/lib/market";
@@ -20,6 +20,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     getViewer(),
     getLocale(),
   ]);
+  await ensureUserSchema();
   const t = getMessages(locale);
   const { q, category, sale, campus, min, max, sort } = filters;
   await settleExpired();

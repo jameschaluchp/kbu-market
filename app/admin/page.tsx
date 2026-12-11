@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AdminPanel, type AdminListingRow, type AdminUserRow } from "@/components/admin-panel";
 import { isAdminUser } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { ensureUserSchema, prisma } from "@/lib/db";
 import { settleExpired } from "@/lib/market";
 import { getViewer } from "@/lib/session";
 
@@ -9,6 +9,7 @@ export const metadata = { title: "Admin" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  await ensureUserSchema();
   const viewer = await getViewer();
   if (!viewer || !isAdminUser(viewer)) {
     redirect("/");

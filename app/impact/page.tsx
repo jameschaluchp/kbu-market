@@ -6,7 +6,7 @@ import { ImpactBreakdown, type CampusStat, type CategoryStat } from "@/component
 import { COMMUNITY_FUND_RATE, IMPACT_FACTORS } from "@/components/impact/factors";
 import { ImpactMetricCards } from "@/components/impact/metric-cards";
 import { campuses, categories } from "@/lib/catalog";
-import { prisma } from "@/lib/db";
+import { ensureUserSchema, prisma } from "@/lib/db";
 import { getMessages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale-server";
 import { settleExpired } from "@/lib/market";
@@ -15,6 +15,7 @@ export const metadata = { title: "Community impact" };
 export const dynamic = "force-dynamic";
 
 export default async function Impact() {
+  await ensureUserSchema();
   await settleExpired();
   const [groups, liveCount, locale] = await Promise.all([
     prisma.item.groupBy({

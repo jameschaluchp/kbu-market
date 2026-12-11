@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { Prisma, Campus } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { ensureUserSchema, prisma } from "@/lib/db";
 import { STARTER_COINS } from "@/lib/catalog";
 import { FACULTY_IDS } from "@/lib/faculties";
 import { hashPassword, normalizeLineId, parseKbuEmail, verifyPassword } from "@/lib/auth";
@@ -54,6 +54,8 @@ export async function POST(request: Request) {
     await clearSession();
     return redirect("/");
   }
+
+  await ensureUserSchema();
 
   if (field("guestJudge")) {
     if (!demoEnabled) return fail("unavailable");

@@ -1,13 +1,17 @@
--- CreateEnum
-CREATE TYPE "UserRole" AS ENUM ('STUDENT', 'PROFESSOR');
+-- CreateEnum (idempotent)
+DO $$ BEGIN
+  CREATE TYPE "UserRole" AS ENUM ('STUDENT', 'PROFESSOR');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
--- AlterTable
+-- AlterTable (idempotent)
 ALTER TABLE "User"
-ADD COLUMN "email" TEXT,
-ADD COLUMN "passwordHash" TEXT,
-ADD COLUMN "role" "UserRole" NOT NULL DEFAULT 'STUDENT',
+ADD COLUMN IF NOT EXISTS "email" TEXT,
+ADD COLUMN IF NOT EXISTS "passwordHash" TEXT,
+ADD COLUMN IF NOT EXISTS "role" "UserRole" NOT NULL DEFAULT 'STUDENT',
 ALTER COLUMN "studentId" DROP NOT NULL,
 ALTER COLUMN "lineId" DROP NOT NULL;
 
--- CreateIndex
-CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+-- CreateIndex (idempotent)
+CREATE UNIQUE INDEX IF NOT EXISTS "User_email_key" ON "User"("email");

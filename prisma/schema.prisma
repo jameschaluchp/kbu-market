@@ -85,6 +85,7 @@ model User {
   ratingsGiven      Rating[]            @relation("Rater")
   ratingsReceived   Rating[]            @relation("RatedUser")
   reports           Report[]
+  messages          Message[]
 }
 
 model Session {
@@ -113,6 +114,7 @@ model Item {
   endsAt       DateTime?
   settledAt    DateTime?
   dropOffPoint String?
+  dropOffTime  String?
   confirmedAt  DateTime?
   creditProcessedAt DateTime?
   isDemo       Boolean    @default(false)
@@ -127,6 +129,7 @@ model Item {
   transactions WalletTransaction[]
   ratings      Rating[]
   reports      Report[]
+  messages     Message[]
 
   @@index([status, endsAt])
   @@index([sellerId, createdAt])
@@ -200,4 +203,16 @@ model Report {
 
   @@unique([itemId, reporterId])
   @@index([status, createdAt])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  body      String
+  createdAt DateTime @default(now())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, createdAt])
 }
