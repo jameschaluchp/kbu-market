@@ -181,10 +181,12 @@ export async function sendTradeMessage(itemId: string, viewerId: string, body: u
   return marketTransaction(async tx => {
     const item = await tx.item.findUnique({
       where: { id: itemId },
-      select: { id: true, sellerId: true, winnerId: true },
+      select: { id: true, status: true, sellerId: true, winnerId: true },
     });
-    if (!item?.winnerId || (viewerId !== item.sellerId && viewerId !== item.winnerId)) {
-      throw new MarketError("Only the seller and buyer can chat about this trade.", 403);
+    if (!item) throw new MarketError("Listing not found.", 404);
+    const isPartner = !!item.winnerId && (viewerId === item.sellerId || viewerId === item.winnerId);
+    if (item.status !== "LIVE" && !isPartner) {
+      throw new MarketError("Only the seller and buyer can chat about this closed trade.", 403);
     }
     const text = typeof body === "string" ? body.trim() : "";
     if (!text || text.length > 500) {

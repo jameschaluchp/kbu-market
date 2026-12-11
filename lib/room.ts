@@ -16,7 +16,8 @@ export async function getRoom(id: string, viewerId?: string) {
   const partner = item.winnerId && (owner || winner)
     ? await prisma.user.findUnique({ where: { id: owner ? item.winnerId : item.sellerId }, select: { name: true, lineId: true } })
     : null;
-  const messages = partner
+  const canViewMessages = item.status === "LIVE" || !!partner;
+  const messages = canViewMessages
     ? await prisma.message.findMany({
         where: { itemId: item.id },
         orderBy: { createdAt: "asc" },
@@ -47,6 +48,7 @@ export async function getRoom(id: string, viewerId?: string) {
       id: msg.id,
       body: msg.body,
       senderName: msg.sender.name,
+      isSeller: msg.senderId === item.sellerId,
       yours: msg.senderId === viewerId,
       createdAt: msg.createdAt.toISOString(),
     })),

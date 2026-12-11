@@ -401,8 +401,10 @@ export function RoomView({
                   >
                     <p className="whitespace-pre-wrap">{msg.body}</p>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    {msg.yours ? `${msg.senderName}${t.room.youSuffix}` : msg.senderName} · {chatTime.format(new Date(msg.createdAt))}
+                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                    <span>{msg.yours ? `${msg.senderName}${t.room.youSuffix}` : msg.senderName}</span>
+                    {msg.isSeller && <span className="rounded bg-secondary px-1 py-0.5 text-[10px] font-semibold text-primary">{t.room.seller}</span>}
+                    <span>· {chatTime.format(new Date(msg.createdAt))}</span>
                   </p>
                 </div>
               ))
@@ -449,6 +451,75 @@ export function RoomView({
         </table>
       </section>
     </div>
+
+    {room.status === "LIVE" && (
+      <section id="item-chat" aria-labelledby="item-chat-heading" className="panel overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+          <h2 id="item-chat-heading" className="flex items-center gap-2 text-base font-semibold">
+            <MessageCircle size={17} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+            {t.room.chatWithSeller}
+          </h2>
+          <span className="text-xs text-muted-foreground">{t.room.chatLiveHint}</span>
+        </div>
+
+        <div className="max-h-64 min-h-28 space-y-2 overflow-y-auto p-4">
+          {room.messages.length ? (
+            room.messages.map(msg => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${msg.yours ? "items-end" : "items-start"}`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-lg border px-3 py-2 text-sm break-words ${
+                    msg.yours
+                      ? "border-primary/25 bg-primary/10 text-foreground"
+                      : "border-border bg-muted text-foreground"
+                  }`}
+                >
+                  <p className="whitespace-pre-wrap">{msg.body}</p>
+                </div>
+                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <span>{msg.yours ? `${msg.senderName}${t.room.youSuffix}` : msg.senderName}</span>
+                  {msg.isSeller && <span className="rounded bg-secondary px-1 py-0.5 text-[10px] font-semibold text-primary">{t.room.seller}</span>}
+                  <span>· {chatTime.format(new Date(msg.createdAt))}</span>
+                </p>
+              </div>
+            ))
+          ) : (
+            <p className="py-4 text-center text-xs text-muted-foreground">{t.room.tradeChatEmpty}</p>
+          )}
+          <div ref={chatEndRef} />
+        </div>
+
+        {room.signedIn ? (
+          <>
+            <form onSubmit={sendChat} className="flex items-center gap-2 border-t border-border p-3">
+              <input
+                type="text"
+                value={chatDraft}
+                onChange={event => setChatDraft(event.target.value)}
+                maxLength={500}
+                placeholder={t.room.tradeChatPlaceholder}
+                aria-label={t.room.tradeChatPlaceholder}
+                className="min-h-10 min-w-0 flex-1 text-sm"
+              />
+              <Button type="submit" disabled={chatPending || !chatDraft.trim()} className="min-h-10 shrink-0 px-3">
+                <Send size={16} strokeWidth={ICON_STROKE} aria-hidden />
+                <span>{t.room.sendMessage}</span>
+              </Button>
+            </form>
+            {chatError && <p role="alert" className="px-4 pb-3 text-xs text-destructive">{chatError}</p>}
+          </>
+        ) : (
+          <div className="border-t border-border p-3">
+            <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ variant: "outline", className: "w-full sm:w-auto" })}>
+              <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+              {t.room.signInToChat}
+            </Link>
+          </div>
+        )}
+      </section>
+    )}
 
     {auction && <section id="bid-activity" className="panel space-y-2 p-4">
       <h2>{t.room.bidActivity}</h2>

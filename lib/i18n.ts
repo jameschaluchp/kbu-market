@@ -113,6 +113,9 @@ export interface Messages {
     agreedMeetup: string;
     tradeChatTitle: string;
     tradeChatPrivate: string;
+    chatWithSeller: string;
+    chatLiveHint: string;
+    signInToChat: string;
     tradeChatEmpty: string;
     tradeChatPlaceholder: string;
     sendMessage: string;
@@ -407,6 +410,9 @@ export const messages: Record<Locale, Messages> = {
       agreedMeetup: "นัดรับที่ตกลงไว้",
       tradeChatTitle: "แชทผู้ซื้อ-ผู้ขาย",
       tradeChatPrivate: "เห็นเฉพาะผู้ซื้อและผู้ขาย",
+      chatWithSeller: "แชทกับผู้ขาย",
+      chatLiveHint: "สอบถามสภาพสินค้าหรือนัดรับในม.ได้ทันที",
+      signInToChat: "เข้าสู่ระบบเพื่อแชทกับผู้ขาย",
       tradeChatEmpty: "ส่งข้อความเพื่อนัดเวลาและสถานที่รับของได้เลย",
       tradeChatPlaceholder: "พิมพ์ข้อความถึงคู่ค้า…",
       sendMessage: "ส่ง",
@@ -706,6 +712,9 @@ export const messages: Record<Locale, Messages> = {
       agreedMeetup: "Agreed meetup",
       tradeChatTitle: "Trade chat",
       tradeChatPrivate: "Private to buyer & seller",
+      chatWithSeller: "Chat with seller",
+      chatLiveHint: "Ask about condition, pickup, or details",
+      signInToChat: "Sign in to chat with seller",
       tradeChatEmpty: "Send a message to coordinate pickup time and spot.",
       tradeChatPlaceholder: "Message your trade partner…",
       sendMessage: "Send",
