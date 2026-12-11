@@ -2,15 +2,6 @@
 
 import { useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import {
-  CirclePlus,
-  Gavel,
-  MapPin,
-  MessageCircle,
-  Package,
-  Store,
-  Trophy,
-} from "lucide-react";
 import type { Campus, ItemStatus, SaleType } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -66,22 +57,9 @@ const statusLabels: Record<ItemStatus, string> = {
   ENDED: "Ended",
 };
 
-function statusBadgeClass(label: string) {
-  if (label === "Live" || label === "Leading" || label === "Won") {
-    return "bg-accent text-accent-foreground";
-  }
-  if (label === "Outbid") {
-    return "bg-destructive/10 text-destructive";
-  }
-  if (label === "Drop-off set" || label === "Sold" || label === "Reserved") {
-    return "bg-secondary text-primary";
-  }
-  return "bg-muted text-muted-foreground";
-}
-
 function ItemThumb({ photoUrl, title }: { photoUrl: string; title: string }) {
   return (
-    <div className="size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-secondary">
+    <div className="size-14 shrink-0 overflow-hidden rounded-md border border-border bg-secondary">
       <img
         src={photoUrl}
         alt={title}
@@ -95,10 +73,10 @@ function ItemThumb({ photoUrl, title }: { photoUrl: string; title: string }) {
 export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
   const [active, setActive] = useState<TabKey>("listings");
 
-  const tabs: { key: TabKey; label: string; count: number; Icon: typeof Package }[] = [
-    { key: "listings", label: "My listings", count: listings.length, Icon: Package },
-    { key: "bids", label: "My bids", count: bids.length, Icon: Gavel },
-    { key: "wins", label: "My wins", count: wins.length, Icon: Trophy },
+  const tabs: { key: TabKey; label: string; count: number }[] = [
+    { key: "listings", label: "My listings", count: listings.length },
+    { key: "bids", label: "My bids", count: bids.length },
+    { key: "wins", label: "My wins", count: wins.length },
   ];
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -125,7 +103,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
           aria-label="Your marketplace activity"
           className="grid grid-cols-3 gap-1.5"
         >
-          {tabs.map(({ key, label, count, Icon }, index) => {
+          {tabs.map(({ key, label, count }, index) => {
             const selected = active === key;
             return (
               <button
@@ -139,20 +117,19 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                 onClick={() => setActive(key)}
                 onKeyDown={event => handleKeyDown(event, index)}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-extrabold transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-sm",
+                  "flex min-h-11 flex-col items-center justify-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-sm",
                   selected
-                    ? "bg-card text-primary shadow-sm ring-1 ring-border"
+                    ? "border-b-2 border-primary bg-card text-foreground"
                     : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
                 )}
               >
                 <span className="flex items-center gap-1.5">
-                  <Icon size={16} aria-hidden />
                   <span>{label}</span>
                 </span>
                 <span
                   className={cn(
-                    "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-extrabold tabular-nums",
-                    selected ? "bg-secondary text-primary" : "bg-border/70 text-muted-foreground",
+                    "inline-flex min-w-5 items-center justify-center rounded-sm px-1.5 py-0.5 text-[11px] leading-none font-semibold tabular-nums",
+                    selected ? "bg-secondary text-foreground" : "bg-border/70 text-muted-foreground",
                   )}
                 >
                   {count}
@@ -177,7 +154,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                 <p className="text-xs text-muted-foreground">Items you have posted on campus.</p>
               </div>
               <Link href="/post" className={buttonVariants({ variant: "secondary" })}>
-                <CirclePlus size={16} aria-hidden /> Post an item
+                Post an item
               </Link>
             </div>
 
@@ -192,24 +169,23 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                         <div className="min-w-0 space-y-0.5">
                           <Link
                             href={`/items/${item.id}`}
-                            className="block truncate text-sm font-extrabold text-foreground hover:text-primary hover:underline"
+                            className="block truncate text-sm font-semibold text-foreground hover:underline"
                           >
                             {item.title}
                           </Link>
                           <p className="text-xs text-muted-foreground">
                             {saleTypes[item.saleType]} ·{" "}
-                            <span className="font-bold text-foreground tabular-nums">
+                            <span className="font-medium text-foreground tabular-nums">
                               {item.price === 0 ? "Free" : `${coins(item.price)} coins`}
                             </span>
                             {item.bidCount > 0 && ` · ${item.bidCount} ${item.bidCount === 1 ? "bid" : "bids"}`}
                           </p>
                           <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <MapPin size={12} aria-hidden />
                             {campuses[item.campus]}
                           </p>
                         </div>
                       </div>
-                      <Badge className={cn("shrink-0", statusBadgeClass(statusLabel))}>
+                      <Badge className="shrink-0">
                         {statusLabel}
                       </Badge>
                     </li>
@@ -217,13 +193,13 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                 })}
               </ul>
             ) : (
-              <div className="rounded-2xl bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-bold text-foreground">You haven’t posted any items yet.</p>
+              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
+                <p className="text-sm font-medium text-foreground">You haven’t posted any items yet.</p>
                 <p className="text-xs text-muted-foreground">
                   Turn textbooks, calculators, or dorm gear into KBU Coins or pass them on for free.
                 </p>
                 <Link href="/post" className={buttonVariants()}>
-                  <CirclePlus size={16} aria-hidden /> Post your first item
+                  Post your first item
                 </Link>
               </div>
             )}
@@ -253,13 +229,13 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                       <div className="min-w-0 space-y-0.5">
                         <Link
                           href={`/items/${entry.itemId}`}
-                          className="block truncate text-sm font-extrabold text-foreground hover:text-primary hover:underline"
+                          className="block truncate text-sm font-semibold text-foreground hover:underline"
                         >
                           {entry.title}
                         </Link>
                         <p className="text-xs text-muted-foreground tabular-nums">
                           Your bid:{" "}
-                          <span className="font-bold text-foreground">
+                          <span className="font-medium text-foreground">
                             {coins(entry.yourBid)} coins
                           </span>
                           {entry.currentPrice > entry.yourBid && (
@@ -268,20 +244,20 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                         </p>
                       </div>
                     </div>
-                    <Badge className={cn("shrink-0", statusBadgeClass(entry.status))}>
+                    <Badge className="shrink-0">
                       {entry.status}
                     </Badge>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="rounded-2xl bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-bold text-foreground">No bids placed yet.</p>
+              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
+                <p className="text-sm font-medium text-foreground">No bids placed yet.</p>
                 <p className="text-xs text-muted-foreground">
                   Jump into a flash auction or standard listing to start bidding.
                 </p>
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-                  <Store size={16} aria-hidden /> Browse live auctions
+                  Browse live auctions
                 </Link>
               </div>
             )}
@@ -314,30 +290,28 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                           <div className="min-w-0 space-y-0.5">
                             <Link
                               href={`/items/${item.id}`}
-                              className="block truncate text-sm font-extrabold text-foreground hover:text-primary hover:underline"
+                              className="block truncate text-sm font-semibold text-foreground hover:underline"
                             >
                               {item.title}
                             </Link>
                             <p className="text-xs text-muted-foreground tabular-nums">
                               {saleTypes[item.saleType]} ·{" "}
-                              <span className="font-bold text-foreground">
+                              <span className="font-medium text-foreground">
                                 {item.finalPrice > 0 ? `${coins(item.finalPrice)} coins` : "Free"}
                               </span>
                             </p>
                           </div>
                         </div>
-                        <Badge className={cn("shrink-0", statusBadgeClass(pickupLabel))}>
+                        <Badge className="shrink-0">
                           {pickupLabel}
                         </Badge>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          <MessageCircle size={13} className="text-primary" aria-hidden />
                           {item.sellerName}: <strong className="text-foreground">{item.sellerLineId}</strong>
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <MapPin size={13} className="text-primary" aria-hidden />
                           {item.dropOffPoint
                             ? `${campuses[item.campus]} · ${item.dropOffPoint}`
                             : `${campuses[item.campus]} · Choose drop-off in listing`}
@@ -348,13 +322,13 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                 })}
               </ul>
             ) : (
-              <div className="rounded-2xl bg-muted/60 p-6 text-center space-y-3">
-                <p className="text-sm font-bold text-foreground">No wins or reservations yet.</p>
+              <div className="rounded-md bg-muted/60 p-6 text-center space-y-3">
+                <p className="text-sm font-medium text-foreground">No wins or reservations yet.</p>
                 <p className="text-xs text-muted-foreground">
                   Items you win, buy now, or reserve via Pass-it-on will appear here with seller LINE details.
                 </p>
                 <Link href="/" className={buttonVariants({ variant: "secondary" })}>
-                  <Store size={16} aria-hidden /> Explore marketplace
+                  Explore marketplace
                 </Link>
               </div>
             )}

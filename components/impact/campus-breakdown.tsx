@@ -1,4 +1,3 @@
-import { Building2, Info } from "lucide-react";
 import type { Campus, Category } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { campuses, categories, coins } from "@/lib/catalog";
@@ -39,7 +38,7 @@ export function ImpactBreakdown({
       <section className="panel space-y-5 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg sm:text-xl">
-            <Building2 size={19} className="text-primary" aria-hidden />
+
             Reuse by campus
           </h2>
           <Badge>Demo data</Badge>
@@ -49,17 +48,17 @@ export function ImpactBreakdown({
           {campusStats.map(stat => {
             const share = totalItems > 0 ? Math.round((stat.items / totalItems) * 100) : 0;
             return (
-              <div key={stat.campus} className="space-y-2 rounded-2xl bg-muted/65 p-4">
+              <div key={stat.campus} className="space-y-2 rounded-md bg-muted/65 p-4">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-extrabold text-foreground">{campuses[stat.campus]}</p>
-                  <p className="text-sm font-extrabold text-primary tabular-nums">
+                  <p className="text-sm font-semibold text-foreground">{campuses[stat.campus]}</p>
+                  <p className="text-sm font-semibold text-foreground tabular-nums">
                     {stat.items} {stat.items === 1 ? "item" : "items"}{" "}
-                    <span className="text-xs font-bold text-muted-foreground">({share}%)</span>
+                    <span className="text-xs font-medium text-muted-foreground">({share}%)</span>
                   </p>
                 </div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-border/80">
+                <div className="h-2.5 overflow-hidden rounded-sm bg-border/80">
                   <div
-                    className="h-full rounded-full bg-primary transition-all"
+                    className="h-full rounded-sm bg-primary transition-all"
                     style={{ width: `${share}%` }}
                   />
                 </div>
@@ -71,9 +70,9 @@ export function ImpactBreakdown({
           })}
         </div>
 
-        <div className="rounded-2xl border border-border bg-secondary/45 p-4 text-xs leading-relaxed text-secondary-foreground">
-          <p className="flex items-center gap-1.5 font-extrabold text-foreground">
-            <Info size={14} className="text-primary" aria-hidden />
+        <div className="rounded-md border border-border bg-secondary/45 p-4 text-xs leading-relaxed text-secondary-foreground">
+          <p className="flex items-center gap-1.5 font-semibold text-foreground">
+
             About the {fundPercent}% community fund (Demo data)
           </p>
           <p className="mt-1.5">
@@ -107,12 +106,12 @@ export function ImpactBreakdown({
             <tbody className="divide-y divide-border tabular-nums">
               {categoryStats.map(row => (
                 <tr key={row.category} className={row.items > 0 ? "text-foreground" : "text-muted-foreground"}>
-                  <th scope="row" className="py-2.5 pr-3 font-bold">
+                  <th scope="row" className="py-2.5 pr-3 font-medium">
                     {categories[row.category]}
                   </th>
-                  <td className="px-2 text-right font-extrabold">{row.items}</td>
+                  <td className="px-2 text-right font-semibold">{row.items}</td>
                   <td className="px-2 text-right">{IMPACT_FACTORS[row.category].wasteKg.toFixed(1)}</td>
-                  <td className="px-2 text-right font-bold text-primary">{decimal.format(row.wasteKg)}</td>
+                  <td className="px-2 text-right font-medium text-foreground">{decimal.format(row.wasteKg)}</td>
                   <td className="pl-2 text-right">{decimal.format(row.co2Kg)}</td>
                 </tr>
               ))}

@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Bell, Clock3, MapPin, ShieldCheck, Trophy, X } from "lucide-react";
+import { ShieldCheck, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { campuses, categories, coins, conditions, dropOffPoints, LATE_BID_EXTENSION_SECONDS, saleTypes } from "@/lib/catalog";
 import type { Offer } from "@/lib/market";
 import type { Room } from "@/lib/room";
 import { remaining, useTime } from "./countdown";
-import { ListingPhoto } from "./listing-photo";
+import { ItemGallery } from "./item-gallery";
 
 const date = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Bangkok" });
 
@@ -104,115 +104,147 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
     void submit("/offer", { kind: "bid", amount });
   }
 
-  return <div className="space-y-5">
-    <div className="flex items-center justify-between gap-3">
-      <Link href="/" className="inline-flex min-h-10 items-center gap-2 text-sm font-extrabold text-primary"><ArrowLeft size={16} aria-hidden /> Browse listings</Link>
+  const specs = [
+    ["Condition", conditions[room.condition]],
+    ["Category", categories[room.category]],
+    ["Sale type", room.saleType === "BUY_NOW" ? "Buy It Now" : saleTypes[room.saleType]],
+    ["Campus", campuses[room.campus]],
+    ["Seller faculty", room.seller.faculty],
+  ];
+
+  return <div className="space-y-4">
+    <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+      <Link href="/" className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground">Browse listings</Link>
       {sharing}
     </div>
-    <div className="grid items-start gap-5 md:grid-cols-[1.1fr_1fr] lg:gap-8">
-      <div className="contents md:block md:space-y-4">
-        <div className="panel order-3 aspect-[1.65] overflow-hidden bg-secondary"><ListingPhoto url={room.photoUrl} eager /></div>
-        <section className="panel order-4 space-y-2 p-5">
-          <h2>About this item</h2>
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{room.description}</p>
-        </section>
+
+    <div className="grid items-start gap-x-7 gap-y-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="row-start-2 min-w-0 md:col-start-1 md:row-start-1">
+        <ItemGallery url={room.photoUrl} category={room.category} title={room.title} />
       </div>
-      <div className="contents md:block md:space-y-4">
-        <section className="panel order-1 space-y-4 p-4 sm:p-6">
-          <div className="flex flex-wrap gap-2">
-            <Badge className={room.saleType === "FLASH_AUCTION" ? "bg-accent text-accent-foreground" : undefined}>{saleTypes[room.saleType]}</Badge>
-            <Badge>{categories[room.category]}</Badge><Badge>{conditions[room.condition]}</Badge>
-            {room.isDemo && <Badge>Demo data</Badge>}
-          </div>
+      <div className="contents md:col-start-2 md:row-start-1 md:grid md:gap-3">
+        <section className="row-start-1 min-w-0 space-y-2">
           <h1 className="break-words">{room.title}</h1>
-          <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><MapPin size={15} aria-hidden />{campuses[room.campus]}</span>
-            <span>· {room.seller.name} · {room.seller.faculty}</span>
-            {room.seller.verified && <Badge><ShieldCheck size={14} aria-hidden /> KBU Verified</Badge>}
+          <p className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+            <span>Condition: <strong className="font-medium text-foreground">{conditions[room.condition]}</strong></span>
+            <span>· {categories[room.category]}</span>
+            {room.isDemo && <span>· Demo data</span>}
+          </p>
+        </section>
+        <section className="panel row-start-4 space-y-1 p-3 md:row-start-2">
+          <p className="text-xs text-muted-foreground">Seller</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="break-words text-sm font-semibold">{room.seller.name}</p>
+            {room.seller.verified && <Badge><ShieldCheck size={13} aria-hidden /> KBU Verified</Badge>}
           </div>
-          <div className="grid grid-cols-[1fr_auto] gap-4 rounded-2xl bg-secondary p-4">
-            <div><p className="text-xs font-bold text-secondary-foreground">{room.status === "SOLD" ? "Final price" : auction ? "Current price" : "Price"}</p>
-              <p className="mt-1 text-4xl leading-none font-extrabold tracking-tight text-primary">
-                {room.price === 0 ? "Free" : <>{coins(room.price)} <span className="text-sm tracking-normal">coins</span></>}
+          <p className="break-words text-sm text-muted-foreground">{campuses[room.campus]} · {room.seller.faculty}</p>
+        </section>
+        <section aria-label="Price and offers" className="panel row-start-3 space-y-3 p-4">
+          <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
+            <div>
+              <p className="text-sm text-muted-foreground">{room.status === "SOLD" ? "Final price" : auction ? room.bidCount ? "Current bid" : "Starting bid" : "Price"}</p>
+              <p className="mt-0.5 text-3xl leading-tight font-bold tabular-nums">
+                {room.price === 0 ? "Free" : <>{coins(room.price)} <span className="text-sm font-normal text-muted-foreground">{room.price === 1 ? "coin" : "coins"}</span></>}
               </p>
             </div>
-            {room.endsAt && <div className="text-right">
-              <p className="flex items-center justify-end gap-1 text-xs font-bold text-secondary-foreground"><Clock3 size={14} aria-hidden /> Time left</p>
-              <p className="mt-2 text-2xl leading-none font-extrabold tabular-nums">{remaining(room.endsAt, now)}</p>
+            {auction && <div className="text-right text-sm text-muted-foreground">
+              <a href="#bid-activity" className="underline underline-offset-2">{room.bidCount} {room.bidCount === 1 ? "bid" : "bids"}</a>
+              {room.endsAt && <p className="mt-1 font-semibold text-foreground tabular-nums">{room.status === "LIVE" && !ended ? remaining(room.endsAt, now) + " left" : "Ended"}</p>}
             </div>}
           </div>
-          {room.status === "LIVE" && auction && <p className="text-xs text-muted-foreground">A bid in the final {LATE_BID_EXTENSION_SECONDS} seconds adds {LATE_BID_EXTENSION_SECONDS} seconds.</p>}
-          {room.status === "LIVE" && room.leading && <Badge className="bg-accent text-accent-foreground">You’re the highest bidder</Badge>}
-        </section>
-
-        {room.status !== "LIVE" && <section className="panel order-2 space-y-4 p-5">
-          <h2 className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden />
-            {room.winner ? (room.status === "RESERVED" ? "You reserved this item!" : auction ? "You won the auction!" : "Purchase complete")
-              : room.status === "RESERVED" ? "Item reserved" : room.status === "SOLD" ? (auction ? "Auction won" : "Item sold") : "Listing closed"}
-          </h2>
-          {room.winnerName ? <p className="text-sm text-muted-foreground">{room.winnerName} {room.status === "RESERVED" ? "reserved" : auction ? "won" : "bought"} this item.</p>
-            : <p className="text-sm text-muted-foreground">The auction closed without a winning bid.</p>}
-          {room.partner && <>
-            <div className="space-y-1 rounded-xl bg-secondary p-3">
-              <p className="text-xs font-bold text-secondary-foreground">{room.partner.name}’s LINE ID</p>
-              <p className="break-all font-extrabold">{room.partner.lineId}</p>
-            </div>
-            <form className="space-y-2" onSubmit={event => {
-              event.preventDefault();
-              void submit("/drop-off", { point: String(new FormData(event.currentTarget).get("point")) });
-            }}>
-              <label>Drop-off at {campuses[room.campus]}
-                <select name="point" key={room.dropOffPoint} defaultValue={room.dropOffPoint ?? ""} required>
-                  <option value="" disabled>Choose a public meeting point</option>
-                  {dropOffPoints[room.campus].map(point => <option key={point}>{point}</option>)}
-                </select>
-              </label>
-              <Button type="submit" variant="secondary" disabled={pending}>Save drop-off point</Button>
-            </form>
+          {room.status === "LIVE" && room.leading && <p className="text-sm font-semibold">You’re the highest bidder</p>}
+          {room.status === "LIVE" && !room.owner && <div className="space-y-2 border-t border-border pt-3">
+            {ended ? <p role="status" className="text-sm">Closing auction…</p>
+              : !room.signedIn ? <Link className={buttonVariants({ className: "w-full" })} href={"/signup?returnTo=" + encodeURIComponent(href)}>
+                Sign in to {auction ? "bid" : room.saleType === "BUY_NOW" ? "buy" : "reserve"}
+              </Link>
+              : auction ? <>
+                <form onSubmit={bid} className="flex items-end gap-2">
+                  <label className="min-w-0 flex-1">Bid amount <span className="sr-only">in KBU Coins</span>
+                    <input name="amount" type="number" inputMode="numeric" min={room.minimum} max={1_000_000} required placeholder={String(room.minimum)} />
+                  </label>
+                  <Button type="submit" disabled={pending}>Place bid</Button>
+                </form>
+                {room.saleType === "FLASH_AUCTION" && <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+5 coins</Button>
+                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+10 coins</Button>
+                </div>}
+              </> : <Button className="w-full" disabled={pending} onClick={() => submit("/offer", { kind: room.saleType === "BUY_NOW" ? "buy" : "reserve" })}>
+                {room.saleType === "BUY_NOW" ? "Buy It Now" : "Reserve for free"}
+              </Button>}
             {notice && <Notice {...notice} />}
-          </>}
-        </section>}
-
-        {auction && <section className="panel order-5 space-y-3 p-5">
-          <div className="flex items-center justify-between gap-3"><h2>Bid activity</h2><Badge>{room.bidCount} {room.bidCount === 1 ? "bid" : "bids"}</Badge></div>
-          {room.bids.length ? <ol className="max-h-72 divide-y divide-border overflow-auto">
-            {room.bids.map((entry, index) => <li key={entry.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
-              <span className="min-w-0">
-                <strong className="break-words">{entry.name}{entry.yours ? " (you)" : ""}</strong>
-                <span className="block text-xs text-muted-foreground">{date.format(new Date(entry.createdAt))}{index === 0 ? " · Highest bid" : ""}</span>
-              </span>
-              <span className="shrink-0 font-extrabold text-primary">{coins(entry.amount)} coins</span>
-            </li>)}
-          </ol> : <p className="text-sm text-muted-foreground">No bids yet.</p>}
-        </section>}
+          </div>}
+          {room.status === "LIVE" && !ended && auction && <p className="text-xs text-muted-foreground">A bid in the final {LATE_BID_EXTENSION_SECONDS} seconds adds {LATE_BID_EXTENSION_SECONDS} seconds.</p>}
+        </section>
       </div>
     </div>
-    {room.status === "LIVE" && !room.owner && <div className="action-dock mx-auto max-w-lg space-y-2">
-      {ended ? <p role="status" className="px-2 text-sm font-bold">Closing auction…</p>
-        : !room.signedIn ? <Link className={buttonVariants({ className: "w-full" })} href={"/signup?returnTo=" + encodeURIComponent(href)}>Join to {auction ? "bid" : room.saleType === "BUY_NOW" ? "buy" : "reserve"}</Link>
-        : auction ? <>
-          <form onSubmit={bid} className="flex flex-wrap items-end gap-2">
-            <label className="min-w-28 flex-1">Bid amount <span className="sr-only">in KBU Coins</span>
-              <input name="amount" type="number" inputMode="numeric" min={room.minimum} max={1_000_000} required placeholder={String(room.minimum)} />
-            </label>
-            <Button type="submit" disabled={pending}>Place bid</Button>
-          </form>
-          {room.saleType === "FLASH_AUCTION" && <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+5 coins</Button>
-            <Button variant="secondary" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+10 coins</Button>
-          </div>}
-        </> : <Button className="w-full" disabled={pending} onClick={() => submit("/offer", { kind: room.saleType === "BUY_NOW" ? "buy" : "reserve" })}>
-          {room.saleType === "BUY_NOW" ? "Buy for " + coins(room.price) + " coins" : "Reserve for free"}
-        </Button>}
-      {notice && <Notice {...notice} />}
-    </div>}
-    {outbid && <div role="alert" className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-accent p-3 text-accent-foreground shadow-xl">
-      <Bell size={19} aria-hidden /><div className="flex-1 text-sm"><strong>You’ve been outbid.</strong><p>The current bid is {coins(room.price)} coins.</p></div>
-      <button className="grid size-10 place-items-center rounded-lg hover:bg-white/40" aria-label="Dismiss notification" onClick={() => setOutbid(false)}><X size={19} /></button>
+
+    {room.status !== "LIVE" && <section className="panel space-y-3 p-4">
+      <h2>
+        {room.winner ? (room.status === "RESERVED" ? "You reserved this item!" : auction ? "You won the auction!" : "Purchase complete")
+          : room.status === "RESERVED" ? "Item reserved" : room.status === "SOLD" ? (auction ? "Auction won" : "Item sold") : "Listing closed"}
+      </h2>
+      {room.winnerName ? <p className="text-sm text-muted-foreground">{room.winnerName} {room.status === "RESERVED" ? "reserved" : auction ? "won" : "bought"} this item.</p>
+        : <p className="text-sm text-muted-foreground">The auction closed without a winning bid.</p>}
+      {room.partner && <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-md border border-border bg-muted p-3">
+          <p className="text-xs text-muted-foreground">{room.partner.name}’s LINE ID</p>
+          <p className="break-all font-semibold">{room.partner.lineId}</p>
+        </div>
+        <form className="space-y-2" onSubmit={event => {
+          event.preventDefault();
+          void submit("/drop-off", { point: String(new FormData(event.currentTarget).get("point")) });
+        }}>
+          <label>Drop-off at {campuses[room.campus]}
+            <select name="point" key={room.dropOffPoint} defaultValue={room.dropOffPoint ?? ""} required>
+              <option value="" disabled>Choose a public meeting point</option>
+              {dropOffPoints[room.campus].map(point => <option key={point}>{point}</option>)}
+            </select>
+          </label>
+          <Button type="submit" variant="outline" disabled={pending}>Save drop-off point</Button>
+        </form>
+      </div>}
+      {room.partner && notice && <Notice {...notice} />}
+    </section>}
+
+    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <section className="panel min-w-0 space-y-2 p-4">
+        <h2>Description</h2>
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{room.description}</p>
+      </section>
+      <section className="panel min-w-0 space-y-2 p-4">
+        <h2>Item specifics</h2>
+        <table className="w-full text-left text-sm">
+          <tbody className="divide-y divide-border">
+            {specs.map(([label, value]) => <tr key={label}>
+              <th scope="row" className="w-2/5 py-2 pr-3 font-normal text-muted-foreground">{label}</th>
+              <td className="break-words py-2">{value}</td>
+            </tr>)}
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    {auction && <section id="bid-activity" className="panel space-y-2 p-4">
+      <h2>Bid activity</h2>
+      {room.bids.length ? <ol className="max-h-72 divide-y divide-border overflow-auto">
+        {room.bids.map((entry, index) => <li key={entry.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+          <div className="min-w-0">
+            <p className="break-words font-medium">{entry.name}{entry.yours ? " (you)" : ""}</p>
+            <p className="text-xs text-muted-foreground">{date.format(new Date(entry.createdAt))}{index === 0 ? " · Highest bid" : ""}</p>
+          </div>
+          <span className="shrink-0 font-semibold">{coins(entry.amount)} coins</span>
+        </li>)}
+      </ol> : <p className="text-sm text-muted-foreground">No bids yet.</p>}
+    </section>}
+
+    {outbid && <div role="alert" className="panel fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-center gap-3 border-l-4 border-l-primary p-3 shadow-sm">
+      <div className="flex-1 text-sm"><strong>You’ve been outbid.</strong><p>The current bid is {coins(room.price)} coins.</p></div>
+      <button className="grid size-10 place-items-center rounded-md hover:bg-muted" aria-label="Dismiss notification" onClick={() => setOutbid(false)}><X size={18} aria-hidden /></button>
     </div>}
   </div>;
 }
 
 function Notice({ text, error }: { text: string; error?: boolean }) {
-  return <p role={error ? "alert" : "status"} className={"text-sm font-bold " + (error ? "text-destructive" : "text-primary")}>{text}</p>;
+  return <p role={error ? "alert" : "status"} className={"text-sm " + (error ? "text-destructive" : "text-foreground")}>{text}</p>;
 }

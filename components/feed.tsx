@@ -3,16 +3,21 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock3, MapPin, Zap } from "lucide-react";
-import type { Campus, SaleType } from "@prisma/client";
-import { Badge } from "@/components/ui/badge";
+import type { Campus, Category, SaleType } from "@prisma/client";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { campuses, coins, saleTypes } from "@/lib/catalog";
+import { campuses, coins } from "@/lib/catalog";
 import { remaining, useTime } from "./countdown";
 import { ListingPhoto } from "./listing-photo";
 
+const saleLabels = {
+  FLASH_AUCTION: "Flash auction",
+  AUCTION: "Auction",
+  BUY_NOW: "Buy It Now",
+  PASS_IT_ON: "Pass it on",
+};
+
 export type FeedItem = {
-  id: string; title: string; campus: Campus; faculty: string; endsAt: string | null;
+  id: string; title: string; category: Category; campus: Campus; faculty: string; endsAt: string | null;
   saleType: SaleType; photoUrl: string; price: number; bidCount: number; isDemo: boolean; own: boolean;
 };
 
@@ -20,7 +25,7 @@ export function Feed({ items, serverTime, signedIn }: { items: FeedItem[]; serve
   const router = useRouter();
   const now = useTime(serverTime);
   useEffect(() => {
-    const refresh = () => { if (document.visibilityState === "visible") router.refresh(); };
+    const refresh = () => { if (!document.hidden) router.refresh(); };
     const timer = window.setInterval(refresh, 5000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
@@ -29,8 +34,8 @@ export function Feed({ items, serverTime, signedIn }: { items: FeedItem[]; serve
     };
   }, [router]);
 
-  return <div className="grid gap-4 min-[540px]:grid-cols-2 lg:grid-cols-3">
-    {items.map((item, index) => <FeedCard key={item.id} item={item} now={now} eager={index < 3} signedIn={signedIn} />)}
+  return <div className="grid divide-y divide-border md:grid-cols-3 md:gap-x-4 md:gap-y-6 md:divide-y-0 xl:grid-cols-4">
+    {items.map((item, index) => <FeedCard key={item.id} item={item} now={now} eager={index < 4} signedIn={signedIn} />)}
   </div>;
 }
 
@@ -63,39 +68,33 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
     }
   }
 
-  return <article className="panel flex min-w-0 flex-col overflow-hidden">
-    <Link href={href} aria-label={item.title} className="relative block aspect-[1.65] overflow-hidden bg-secondary">
-      <ListingPhoto url={item.photoUrl} eager={eager} className="transition-transform duration-300 hover:scale-105" />
-      <div className="absolute inset-x-3 top-3 flex flex-wrap gap-2">
-        <Badge className={flash ? "bg-accent text-accent-foreground" : "bg-card text-primary"}>
-          {flash && <Zap size={13} aria-hidden />}{saleTypes[item.saleType]}
-        </Badge>
-        {endingSoon && <Badge className="bg-destructive text-white">Ending soon</Badge>}
-      </div>
+  return <article className="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] content-start items-start gap-3 py-3 md:grid-cols-1 md:gap-2 md:py-0">
+    <Link href={href} aria-label={"View " + item.title} tabIndex={-1} className="block aspect-square w-full overflow-hidden rounded-md border border-border bg-muted">
+      <ListingPhoto url={item.photoUrl} category={item.category} eager={eager} />
     </Link>
-    <div className="flex flex-1 flex-col gap-3 p-4">
-      <Link href={href} className="w-fit text-lg font-extrabold leading-tight hover:text-primary">{item.title}</Link>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-muted-foreground">
-        <span className="inline-flex items-center gap-1"><MapPin size={13} aria-hidden /> {campuses[item.campus]}</span>
-        <span className="rounded-full bg-muted px-2 py-1">{item.faculty}</span>
-        {item.isDemo && <span>Demo data</span>}
+    <div className="min-w-0 space-y-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+        <span>{saleLabels[item.saleType]}</span>
+        {endingSoon && <span className="border-l border-border pl-2 font-semibold text-[#a33c13]">Ending soon</span>}
       </div>
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-border pt-3">
-        <div>
-          <p className="text-2xl leading-none font-extrabold text-primary">
-            {item.saleType === "PASS_IT_ON" ? "Free" : <>{coins(item.price)} <span className="text-xs">coins</span></>}
-          </p>
-          {!!item.endsAt && <p className="mt-1 text-xs text-muted-foreground">{item.bidCount} {item.bidCount === 1 ? "bid" : "bids"}</p>}
-        </div>
-        {item.endsAt && <p className="flex items-center gap-1 font-extrabold tabular-nums"><Clock3 size={16} aria-hidden /> {remaining(item.endsAt, now)}</p>}
-      </div>
+      <Link href={href} className="line-clamp-2 break-words text-sm font-medium leading-snug hover:underline md:text-base">{item.title}</Link>
+      <p className="text-xl leading-tight font-bold tabular-nums md:text-[1.375rem]">
+        {item.saleType === "PASS_IT_ON" ? "Free" : <>{coins(item.price)} <span className="text-xs font-normal text-muted-foreground">{item.price === 1 ? "coin" : "coins"}</span></>}
+      </p>
+      {item.endsAt && <p className="text-xs text-muted-foreground tabular-nums">
+        {item.bidCount} {item.bidCount === 1 ? "bid" : "bids"} · {timeLeft && timeLeft > 0 ? remaining(item.endsAt, now) + " left" : "Ended"}
+      </p>}
+      <p className="truncate text-xs text-muted-foreground" title={campuses[item.campus] + " · " + item.faculty}>
+        {campuses[item.campus]} · {item.faculty}
+      </p>
+      {item.isDemo && <p className="text-xs text-muted-foreground">Demo data</p>}
       {flash && !item.own && timeLeft !== null && timeLeft > 0 && (signedIn
-        ? <div className="grid grid-cols-2 gap-2">
-          <Button disabled={pending} onClick={() => bid(5)} variant="secondary" aria-label={"Bid plus 5 on " + item.title}>+5 coins</Button>
-          <Button disabled={pending} onClick={() => bid(10)} aria-label={"Bid plus 10 on " + item.title}>+10 coins</Button>
+        ? <div className="flex flex-wrap gap-1.5 pt-1">
+          <Button disabled={pending} onClick={() => bid(5)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus 5 on " + item.title}>+5 coins</Button>
+          <Button disabled={pending} onClick={() => bid(10)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus 10 on " + item.title}>+10 coins</Button>
         </div>
-        : <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ variant: "secondary" })}>Join to bid</Link>)}
-      {notice && <p role="status" className={"text-xs font-bold " + (notice.error ? "text-destructive" : "text-primary")}>{notice.text}</p>}
+        : <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ variant: "outline", className: "mt-1 min-h-8 px-2 text-xs" })}>Sign in to bid</Link>)}
+      {notice && <p role="status" className={"text-xs " + (notice.error ? "text-destructive" : "text-foreground")}>{notice.text}</p>}
     </div>
   </article>;
 }

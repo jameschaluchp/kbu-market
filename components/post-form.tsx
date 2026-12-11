@@ -2,7 +2,6 @@
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, CirclePlus } from "lucide-react";
 import type { SaleType } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { categories, conditions, saleTypes } from "@/lib/catalog";
@@ -81,8 +80,8 @@ export function PostForm() {
 
   return <form onSubmit={post} className="space-y-4">
     <section className="panel space-y-4 p-5 sm:p-6">
-      <h2 className="flex items-center gap-2"><Camera size={19} className="text-primary" aria-hidden /> Photo</h2>
-      {photo && <img src={photo.url} alt="Listing photo preview" className="max-h-64 w-full rounded-xl bg-secondary object-contain" />}
+      <h2>Photo</h2>
+      {photo && <img src={photo.url} alt="Listing photo preview" className="max-h-64 w-full rounded-md bg-secondary object-contain" />}
       <label>Choose one photo<input type="file" accept="image/*" onChange={selectPhoto} disabled={pending} /></label>
       {preparing && <p role="status" className="text-sm text-muted-foreground">Preparing photo…</p>}
     </section>
@@ -123,7 +122,7 @@ export function PostForm() {
     </section>
     <div className="action-dock space-y-2">
       {error && <p role="alert" className="text-sm font-bold text-destructive">{error}</p>}
-      <Button type="submit" className="w-full" disabled={pending || !photo}><CirclePlus size={17} aria-hidden />{pending ? "Publishing…" : "Publish listing"}</Button>
+      <Button type="submit" className="w-full" disabled={pending || !photo}>{pending ? "Publishing…" : "Publish listing"}</Button>
     </div>
   </form>;
 }

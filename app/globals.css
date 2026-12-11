@@ -1,34 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fcf8f4;
-  --foreground: #2c1b14;
+  --background: #ffffff;
+  --foreground: #1a1a1a;
   --card: #ffffff;
-  --card-foreground: #2c1b14;
-  --primary: #a43714;
-  --primary-dark: #64220e;
-  --primary-foreground: #ffffff;
-  --secondary: #f9e5d7;
-  --secondary-foreground: #76280f;
-  --muted: #f5eee8;
-  --muted-foreground: #665550;
-  --accent: #ffcb80;
-  --accent-foreground: #482409;
-  --destructive: #a11c38;
-  --border: #eadacf;
-  --input: #eadacf;
-  --ring: #b34319;
-  --radius: 0.9rem;
+  --card-foreground: #1a1a1a;
+  --primary: #f26522;
+  --primary-hover: #d4541a;
+  --primary-foreground: #141414;
+  --secondary: #f6f6f6;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f6f6f6;
+  --muted-foreground: #707070;
+  --accent: #f6f6f6;
+  --accent-foreground: #1a1a1a;
+  --destructive: #9c3740;
+  --border: #e5e5e5;
+  --input: #bdbdbd;
+  --ring: #b84513;
 }
 
 @theme inline {
-  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
-  --color-primary-dark: var(--primary-dark);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -44,20 +43,20 @@
 
 @layer base {
   body { @apply bg-background font-sans text-foreground antialiased; }
-  h1 { @apply text-3xl font-extrabold tracking-tight sm:text-4xl; }
-  h2 { @apply text-xl font-extrabold tracking-tight; }
-  label { @apply grid gap-1.5 text-sm font-bold; }
-  input:not([type=checkbox]), select, textarea {
-    @apply min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  h1 { @apply text-2xl font-semibold tracking-tight sm:text-[1.75rem]; }
+  h2 { @apply text-lg font-semibold; }
+  label { @apply grid gap-1.5 text-sm font-medium; }
+  input:not([type=checkbox]):not([type=hidden]), select, textarea {
+    @apply min-h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring;
   }
   a:focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-ring; }
   button { cursor: pointer; }
 }
 
-@utility panel { @apply rounded-2xl border border-border bg-card; }
-@utility page-shell { @apply mx-auto w-full max-w-6xl px-4 sm:px-8; }
+@utility panel { @apply rounded-md border border-border bg-card; }
+@utility page-shell { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8; }
 @utility action-dock {
-  @apply sticky z-20 rounded-2xl border border-border bg-card p-3 shadow-lg;
-  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  @apply sticky z-20 rounded-md border border-border bg-card p-3;
+  bottom: calc(3.75rem + env(safe-area-inset-bottom));
   @media (min-width: 768px) { bottom: 1rem; }
 }

@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360"><rect width="540" height="360" fill="#faebc5"/><circle cx="420" cy="105" r="102" fill="#fff" opacity=".28"/><ellipse cx="270" cy="308" rx="166" ry="13" fill="#57250c" opacity=".10"/><path d="M153 238l196-155 47 60-195 155z" fill="#f8ce6e" stroke="#80532a" stroke-width="7"/><path d="M181 240l17 21m14-45 17 21m13-47 17 21m15-46 17 21m14-46 17 21m15-46 17 21" stroke="#80532a" stroke-width="6"/><path d="M162 90l200 183 23-24L190 61z" fill="#9f512e"/><path d="M162 90l28-29-48-19z" fill="#e5bd90"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Tools &amp; model-making">
+  <rect width="400" height="400" fill="#f1f1f1" />
+  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="21" fill="#707070">Tools &amp; model-making</text>
+</svg>

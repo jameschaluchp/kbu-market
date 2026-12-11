@@ -1,4 +1,3 @@
-import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { campuses } from "@/lib/catalog";
@@ -20,8 +19,8 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
   return <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-[1.5fr_1fr]">
     <section className="panel space-y-5 p-5 sm:p-7">
       <div className="space-y-2">
-        <Badge><ShieldCheck size={14} aria-hidden /> KBU Verified</Badge>
-        <h1>Join KBU Market</h1>
+
+        <h1>Create a KBU Market account</h1>
         <p className="text-sm text-muted-foreground">Use your KBU student ID to join. This demo checks the ID format and gives you 2,000 demo KBU Coins.</p>
       </div>
       {params.error && errors[params.error] && <p role="alert" className="text-sm font-bold text-destructive">{errors[params.error]}</p>}
@@ -36,8 +35,8 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
       </form>
     </section>
     {!!demos.length && <section className="panel h-fit space-y-3 p-5">
-      <Badge>Demo data</Badge><h2>Try a demo account</h2>
-      <p className="text-sm text-muted-foreground">Use two separate browsers to try bidding against each other.</p>
+      <Badge>Demo data</Badge><h2>Sign in with a demo account</h2>
+
       {demos.map(demo => <form key={demo.id} method="post" action="/api/session">
         <input type="hidden" name="returnTo" value={returnTo} />
         <input type="hidden" name="demoId" value={demo.id} />

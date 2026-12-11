@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360"><rect width="540" height="360" fill="#f1e4d8"/><circle cx="420" cy="105" r="102" fill="#fff" opacity=".28"/><ellipse cx="270" cy="308" rx="166" ry="13" fill="#57250c" opacity=".10"/><path d="M227 65l-85 36-40 64 60 35 37-36v126h145V164l37 36 59-35-38-64-86-36z" fill="#fffbf2" stroke="#8e593c" stroke-width="8" stroke-linejoin="round"/><path d="M227 66l44 43 45-43m-45 43v181" fill="none" stroke="#8e593c" stroke-width="7"/><path d="M290 139h34v43h-34z" fill="#f3d7bf"/><circle cx="280" cy="142" r="4" fill="#8e593c"/><circle cx="280" cy="177" r="4" fill="#8e593c"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Uniforms">
+  <rect width="400" height="400" fill="#f1f1f1" />
+  <text x="200" y="200" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="21" fill="#707070">Uniforms</text>
+</svg>
