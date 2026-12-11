@@ -80,7 +80,7 @@ export async function GET() {
   }
 
   return Response.json(
-    { threads: [...grouped.values()].slice(0, 30), serverTime: Date.now() },
+    { viewerId: viewer.id, threads: [...grouped.values()].slice(0, 30), serverTime: Date.now() },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }

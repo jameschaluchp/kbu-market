@@ -11,7 +11,15 @@ import { CategoryIcon, ICON_STROKE } from "@/components/icons";
 import { LanguageSwitcher, useLanguage } from "@/components/language-provider";
 import { KbuLogo } from "@/components/logo";
 
-export function MarketHeader({ balance, isAdmin = false }: { balance: number | null; isAdmin?: boolean }) {
+export function MarketHeader({
+  balance,
+  viewerId = null,
+  isAdmin = false,
+}: {
+  balance: number | null;
+  viewerId?: string | null;
+  isAdmin?: boolean;
+}) {
   const path = usePathname();
   const query = useSearchParams();
   const { t } = useLanguage();
@@ -43,7 +51,7 @@ export function MarketHeader({ balance, isAdmin = false }: { balance: number | n
           <Link href="/signup" className="hover:underline">{t.nav.signIn}</Link>
         ) : (
           <>
-            <ChatNotifier />
+            <ChatNotifier key={viewerId ?? "signed-in"} viewerId={viewerId} />
             <Link
               href="/profile"
             aria-label={`${t.nav.profile} · ${coins(balance)} ${t.nav.coins}`}

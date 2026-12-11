@@ -100,6 +100,11 @@ export function RoomView({
         setOutbid(true);
       }
       if (previous.status === "LIVE" && next.status !== "LIVE" && (next.owner || next.winner)) router.refresh();
+      const prevMsgCount = previous.chatThreads.reduce((sum, th) => sum + th.messages.length, 0);
+      const nextMsgCount = next.chatThreads.reduce((sum, th) => sum + th.messages.length, 0);
+      if (nextMsgCount > prevMsgCount) {
+        window.dispatchEvent(new Event("kbu-chat-poll"));
+      }
       setRoom(next);
     } catch {
       // The polling fallback retries transient connection errors.
@@ -135,11 +140,15 @@ export function RoomView({
   }, [room.chatThreads, selectedBuyerId]);
 
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("kbu-chat-active", { detail: { itemId: id, open: chatOpen } }));
+    window.dispatchEvent(
+      new CustomEvent("kbu-chat-active", {
+        detail: { itemId: id, buyerId: activeThread?.buyerId ?? null, open: chatOpen },
+      }),
+    );
     return () => {
       window.dispatchEvent(new CustomEvent("kbu-chat-active", { detail: null }));
     };
-  }, [id, chatOpen]);
+  }, [id, chatOpen, activeThread?.buyerId]);
 
   useEffect(() => {
     const onOpenRequest = (event: Event) => {

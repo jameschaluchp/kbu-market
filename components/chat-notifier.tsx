@@ -9,35 +9,49 @@ import { ICON_STROKE } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { ListingPhoto } from "@/components/listing-photo";
 
-const LAST_SEEN_KEY = "kbu_chat_last_seen";
-const TOASTED_KEY = "kbu_chat_toasted";
 const timeFormatter = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
   timeZone: "Asia/Bangkok",
 });
 
-function readLastSeen(): number {
+type SeenMap = Record<string, number>;
+
+function seenKey(viewerId: string) {
+  return `kbu_chat_seen_v2:${viewerId}`;
+}
+
+function toastedKey(viewerId: string) {
+  return `kbu_chat_toasted_v2:${viewerId}`;
+}
+
+function readSeenMap(viewerId: string): SeenMap {
   try {
-    const raw = window.localStorage.getItem(LAST_SEEN_KEY);
-    const parsed = raw ? Number(raw) : 0;
-    return Number.isFinite(parsed) ? parsed : 0;
+    const raw = window.localStorage.getItem(seenKey(viewerId));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return {};
+    const out: SeenMap = {};
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    }
+    return out;
   } catch {
-    return 0;
+    return {};
   }
 }
 
-function writeLastSeen(ts: number) {
+function writeSeenMap(viewerId: string, map: SeenMap) {
   try {
-    window.localStorage.setItem(LAST_SEEN_KEY, String(ts));
+    window.localStorage.setItem(seenKey(viewerId), JSON.stringify(map));
   } catch {
     // Ignore storage quota / privacy mode errors.
   }
 }
 
-function readToasted(): Set<string> {
+function readToasted(viewerId: string): Set<string> {
   try {
-    const raw = window.sessionStorage.getItem(TOASTED_KEY);
+    const raw = window.sessionStorage.getItem(toastedKey(viewerId));
     if (!raw) return new Set();
     const list = JSON.parse(raw);
     return new Set(Array.isArray(list) ? list.filter((v): v is string => typeof v === "string") : []);
@@ -46,32 +60,40 @@ function readToasted(): Set<string> {
   }
 }
 
-function rememberToasted(id: string) {
+function rememberToasted(viewerId: string, id: string) {
   try {
-    const set = readToasted();
+    const set = readToasted(viewerId);
     set.add(id);
-    window.sessionStorage.setItem(TOASTED_KEY, JSON.stringify([...set].slice(-60)));
+    window.sessionStorage.setItem(toastedKey(viewerId), JSON.stringify([...set].slice(-80)));
   } catch {
     // Ignore storage errors.
   }
 }
 
-export function ChatNotifier() {
+function isThreadUnread(th: InboxThread, seen: SeenMap) {
+  if (!th.fromOther) return false;
+  const lastSeen = seen[th.key] ?? 0;
+  return Date.parse(th.lastCreatedAt) > lastSeen;
+}
+
+export function ChatNotifier({ viewerId: initialViewerId }: { viewerId: string | null }) {
   const pathname = usePathname();
   const { t } = useLanguage();
+  const [viewerId, setViewerId] = useState<string | null>(initialViewerId);
   const [threads, setThreads] = useState<InboxThread[]>([]);
   const [open, setOpen] = useState(false);
-  const [lastSeenAt, setLastSeenAt] = useState<number>(0);
+  const [seenMap, setSeenMap] = useState<SeenMap>({});
   const [toast, setToast] = useState<InboxThread | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const activeChatRef = useRef<{ itemId: string; open: boolean } | null>(null);
-  const initializedRef = useRef(false);
-  const knownIdsRef = useRef<Set<string>>(new Set());
+  const activeChatRef = useRef<{ itemId: string; buyerId?: string | null; open: boolean } | null>(null);
+  const viewerIdRef = useRef<string | null>(initialViewerId);
 
-  const markSeenNow = useCallback((at = Date.now()) => {
-    setLastSeenAt(prev => {
-      const next = Math.max(prev, at);
-      writeLastSeen(next);
+  const markThreadSeen = useCallback((threadKey: string, at = Date.now()) => {
+    const uid = viewerIdRef.current;
+    if (!uid) return;
+    setSeenMap(prev => {
+      const next = { ...prev, [threadKey]: Math.max(prev[threadKey] ?? 0, at) };
+      writeSeenMap(uid, next);
       return next;
     });
   }, []);
@@ -80,42 +102,59 @@ export function ChatNotifier() {
     try {
       const response = await fetch("/api/messages/inbox", { cache: "no-store" });
       if (!response.ok) return;
-      const data = (await response.json()) as { threads: InboxThread[]; serverTime: number };
+      const data = (await response.json()) as {
+        viewerId?: string;
+        threads: InboxThread[];
+        serverTime: number;
+      };
+      const uid = data.viewerId ?? viewerIdRef.current;
+      if (!uid) return;
+      if (viewerIdRef.current !== uid) {
+        viewerIdRef.current = uid;
+        setViewerId(uid);
+      }
+
       const list = Array.isArray(data.threads) ? data.threads : [];
+      const currentSeen = readSeenMap(uid);
+
+      // If the user currently has this exact thread open in RoomView, keep it marked seen.
+      const active = activeChatRef.current;
+      let seenChanged = false;
+      if (active?.open) {
+        for (const th of list) {
+          const matchesItem = th.itemId === active.itemId;
+          const matchesBuyer = !active.buyerId || th.buyerId === active.buyerId;
+          if (matchesItem && matchesBuyer) {
+            const msgTs = Date.parse(th.lastCreatedAt);
+            if ((currentSeen[th.key] ?? 0) < msgTs) {
+              currentSeen[th.key] = Math.max(Date.now(), msgTs);
+              seenChanged = true;
+            }
+          }
+        }
+        if (seenChanged) writeSeenMap(uid, currentSeen);
+      }
+
+      setSeenMap(currentSeen);
       setThreads(list);
 
-      const seenTs = readLastSeen();
-      const toasted = readToasted();
+      const toasted = readToasted(uid);
       let candidate: InboxThread | null = null;
 
       for (const th of list) {
-        const msgTime = Date.parse(th.lastCreatedAt);
-        const isNewSinceInit = initializedRef.current && !knownIdsRef.current.has(th.lastMessageId);
-        const isRecentUnreadOnLoad =
-          !initializedRef.current &&
-          msgTime > seenTs &&
-          Date.now() - msgTime <= 5 * 60 * 1000;
-
+        if (!isThreadUnread(th, currentSeen)) continue;
         const viewingOpenHere =
-          activeChatRef.current?.open && activeChatRef.current.itemId === th.itemId;
-
-        if (
-          th.fromOther &&
-          !viewingOpenHere &&
-          !toasted.has(th.lastMessageId) &&
-          (isNewSinceInit || isRecentUnreadOnLoad)
-        ) {
-          if (!candidate || Date.parse(th.lastCreatedAt) > Date.parse(candidate.lastCreatedAt)) {
-            candidate = th;
-          }
+          active?.open &&
+          active.itemId === th.itemId &&
+          (!active.buyerId || active.buyerId === th.buyerId);
+        if (viewingOpenHere || toasted.has(th.lastMessageId)) continue;
+        if (!candidate || Date.parse(th.lastCreatedAt) > Date.parse(candidate.lastCreatedAt)) {
+          candidate = th;
         }
       }
 
-      knownIdsRef.current = new Set(list.map(th => th.lastMessageId));
-      initializedRef.current = true;
-
       if (candidate) {
-        rememberToasted(candidate.lastMessageId);
+        rememberToasted(uid, candidate.lastMessageId);
         setToast(candidate);
       }
     } catch {
@@ -124,34 +163,43 @@ export function ChatNotifier() {
   }, []);
 
   useEffect(() => {
-    setLastSeenAt(readLastSeen());
+    viewerIdRef.current = initialViewerId;
+    setViewerId(initialViewerId);
+    if (initialViewerId) setSeenMap(readSeenMap(initialViewerId));
     void poll();
     const interval = window.setInterval(() => {
       if (!document.hidden) void poll();
-    }, 4000);
+    }, 3000);
     const onVisible = () => {
       if (!document.hidden) void poll();
     };
+    const onForcePoll = () => {
+      void poll();
+    };
     const onChatActive = (event: Event) => {
-      const detail = (event as CustomEvent<{ itemId: string; open: boolean }>).detail;
+      const detail = (event as CustomEvent<{ itemId: string; buyerId?: string | null; open: boolean } | null>).detail;
       activeChatRef.current = detail ?? null;
-      if (detail?.open) {
-        markSeenNow();
-        setToast(current => (current?.itemId === detail.itemId ? null : current));
+      if (detail?.open && detail.buyerId) {
+        markThreadSeen(`${detail.itemId}:${detail.buyerId}`);
+        setToast(current =>
+          current && current.itemId === detail.itemId && current.buyerId === detail.buyerId ? null : current,
+        );
       }
     };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("kbu-chat-active", onChatActive);
+    window.addEventListener("kbu-chat-poll", onForcePoll);
     return () => {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("kbu-chat-active", onChatActive);
+      window.removeEventListener("kbu-chat-poll", onForcePoll);
     };
-  }, [poll, markSeenNow]);
+  }, [initialViewerId, poll, markThreadSeen]);
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 8500);
+    const timer = window.setTimeout(() => setToast(null), 9000);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
@@ -171,12 +219,10 @@ export function ChatNotifier() {
     };
   }, [open]);
 
-  const unreadCount = threads.filter(
-    th => th.fromOther && Date.parse(th.lastCreatedAt) > lastSeenAt,
-  ).length;
+  const unreadCount = threads.filter(th => isThreadUnread(th, seenMap)).length;
 
   function openThread(th: InboxThread) {
-    markSeenNow();
+    markThreadSeen(th.key, Math.max(Date.now(), Date.parse(th.lastCreatedAt)));
     setOpen(false);
     setToast(null);
     if (pathname === `/items/${th.itemId}`) {
@@ -189,16 +235,13 @@ export function ChatNotifier() {
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative" data-viewer={viewerId ?? undefined}>
       <button
         type="button"
         onClick={() => {
           setOpen(prev => {
             const next = !prev;
-            if (next) {
-              markSeenNow();
-              void poll();
-            }
+            if (next) void poll();
             return next;
           });
         }}
@@ -249,7 +292,7 @@ export function ChatNotifier() {
           {threads.length ? (
             <ul className="max-h-96 divide-y divide-border overflow-y-auto">
               {threads.map(th => {
-                const unread = th.fromOther && Date.parse(th.lastCreatedAt) > lastSeenAt;
+                const unread = isThreadUnread(th, seenMap);
                 const href = `/items/${th.itemId}?chat=1&buyer=${encodeURIComponent(th.buyerId)}`;
                 return (
                   <li key={th.key}>
@@ -305,8 +348,8 @@ export function ChatNotifier() {
 
       {toast && (
         <div
-          role="status"
-          aria-live="polite"
+          role="alert"
+          aria-live="assertive"
           className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-sm items-start gap-3 rounded-xl border border-border border-l-4 border-l-primary bg-card p-3.5 shadow-lg sm:left-auto sm:right-4 sm:mx-0 sm:w-96"
         >
           <BellRing

@@ -24,7 +24,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const [viewer, locale] = await Promise.all([getViewer(), getLocale()]);
   return <html lang={locale}><body>
     <LanguageProvider initialLocale={locale}>
-      <Suspense fallback={null}><MarketHeader balance={viewer?.walletBalance ?? null} isAdmin={isAdminUser(viewer)} /></Suspense>
+      <Suspense fallback={null}><MarketHeader balance={viewer?.walletBalance ?? null} viewerId={viewer?.id ?? null} isAdmin={isAdminUser(viewer)} /></Suspense>
       <main className="page-shell min-w-0 pt-4 pb-20 sm:pt-6 md:pb-10">{children}</main>
       <Navigation />
     </LanguageProvider>
