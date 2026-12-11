@@ -7,7 +7,6 @@ import { Clock, MapPin } from "lucide-react";
 import type { Campus, Category, SaleType } from "@prisma/client";
 import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { WatchlistButton } from "@/components/watchlist-button";
 import { Button } from "@/components/ui/button";
 import { baht } from "@/lib/catalog";
 import { facultyLabel } from "@/lib/faculties";
@@ -74,7 +73,6 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
       <Link href={href} aria-label={"View " + item.title} tabIndex={-1} className="block size-full">
         <ListingPhoto url={item.photoUrl} category={item.category} alt={item.title} eager={eager} />
       </Link>
-      <WatchlistButton itemId={item.id} title={item.title} className="absolute top-1.5 right-1.5" />
     </div>
     <div className="min-w-0 space-y-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">

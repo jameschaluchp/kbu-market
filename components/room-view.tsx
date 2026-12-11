@@ -8,7 +8,6 @@ import { BadgeCheck, Bell, Clock, Gavel, Gift, MapPin, MessageCircle, Pencil, Se
 import { CategoryIcon, ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { DemoBanner } from "@/components/demo-banner";
 import { useLanguage } from "@/components/language-provider";
-import { WatchlistButton } from "@/components/watchlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { baht, conditions, dropOffPoints, LATE_BID_EXTENSION_SECONDS } from "@/lib/catalog";
@@ -321,7 +320,6 @@ export function RoomView({
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
       <Link href="/" className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground">{t.room.browseListings}</Link>
       <div className="flex flex-wrap items-center gap-2">
-        <WatchlistButton itemId={room.id} title={room.title} showLabel />
         {sharing}
       </div>
     </div>
