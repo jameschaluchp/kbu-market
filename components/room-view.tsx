@@ -46,13 +46,22 @@ export function RoomView({
   const [pickupPoint, setPickupPoint] = useState(initialRoom.dropOffPoint ?? "");
   const [pickupTime, setPickupTime] = useState(initialRoom.dropOffTime ?? "");
   const [chatOpen, setChatOpen] = useState(false);
-  const [seenMessages, setSeenMessages] = useState(initialRoom.messages.length);
+  const [selectedBuyerId, setSelectedBuyerId] = useState<string | null>(
+    initialRoom.chatThreads[0]?.buyerId ?? null,
+  );
+  const initialTotalMessages = initialRoom.chatThreads.reduce((sum, th) => sum + th.messages.length, 0);
+  const [seenMessages, setSeenMessages] = useState(initialTotalMessages);
   const [chatDraft, setChatDraft] = useState("");
   const [chatPending, setChatPending] = useState(false);
   const [chatError, setChatError] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
-  const canChat = room.status === "LIVE" || !!room.partner;
-  const unreadCount = chatOpen ? 0 : Math.max(0, room.messages.length - seenMessages);
+  const activeThread =
+    room.chatThreads.find(th => th.buyerId === selectedBuyerId) ??
+    room.chatThreads[0] ??
+    null;
+  const totalMessages = room.chatThreads.reduce((sum, th) => sum + th.messages.length, 0);
+  const canChat = room.owner || room.chatThreads.length > 0 || (!room.signedIn && room.status === "LIVE");
+  const unreadCount = chatOpen ? 0 : Math.max(0, totalMessages - seenMessages);
   const router = useRouter();
   const latest = useRef(initialRoom);
   const requestNumber = useRef(0);
@@ -91,7 +100,7 @@ export function RoomView({
     const becameVisible = () => { if (!document.hidden) void refresh(); };
     document.addEventListener("visibilitychange", becameVisible);
     const useStream = !location.hostname.endsWith(".trycloudflare.com") && typeof EventSource !== "undefined";
-    const shouldStream = room.status === "LIVE" || !!room.partner;
+    const shouldStream = room.status === "LIVE" || room.owner || !!room.partner;
     const stream = useStream && shouldStream ? new EventSource(endpoint + "/events") : null;
     stream?.addEventListener("listing", refresh);
     return () => {
@@ -99,7 +108,7 @@ export function RoomView({
       document.removeEventListener("visibilitychange", becameVisible);
       stream?.close();
     };
-  }, [endpoint, refresh, room.partner, room.status]);
+  }, [endpoint, refresh, room.owner, room.partner, room.status]);
 
   useEffect(() => {
     if (room.dropOffPoint) setPickupPoint(room.dropOffPoint);
@@ -107,10 +116,16 @@ export function RoomView({
   }, [room.dropOffPoint, room.dropOffTime]);
 
   useEffect(() => {
+    if (room.chatThreads.length && !room.chatThreads.some(th => th.buyerId === selectedBuyerId)) {
+      setSelectedBuyerId(room.chatThreads[0].buyerId);
+    }
+  }, [room.chatThreads, selectedBuyerId]);
+
+  useEffect(() => {
     if (!chatOpen) return;
-    setSeenMessages(room.messages.length);
+    setSeenMessages(totalMessages);
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [chatOpen, room.messages.length]);
+  }, [chatOpen, totalMessages, activeThread?.buyerId]);
 
   useEffect(() => {
     if (!chatOpen) return;
@@ -156,14 +171,14 @@ export function RoomView({
   async function sendChat(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = chatDraft.trim();
-    if (!text || chatPending) return;
+    if (!text || chatPending || !activeThread?.canSend) return;
     setChatPending(true);
     setChatError("");
     try {
       const response = await fetch(endpoint + "/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body: text }),
+        body: JSON.stringify({ body: text, buyerId: activeThread.buyerId }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -514,7 +529,7 @@ export function RoomView({
           <Button type="button" variant="soft" onClick={() => setChatOpen(true)} className="w-full rounded-full sm:w-auto">
             <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
             {t.room.tradeChatTitle}
-            {room.messages.length > 0 && <span className="text-xs">({room.messages.length})</span>}
+            {totalMessages > 0 && <span className="text-xs">({totalMessages})</span>}
           </Button>
         </div>
 
@@ -621,17 +636,21 @@ export function RoomView({
         {chatOpen && (
           <section
             role="dialog"
-            aria-label={room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}
+            aria-label={room.owner ? t.room.buyerChatsTitle : room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}
             className="panel fixed right-4 bottom-32 z-40 flex w-[min(calc(100vw-2rem),360px)] flex-col overflow-hidden shadow-xl md:bottom-22"
           >
             <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3.5 py-2.5">
               <div className="min-w-0">
                 <h2 className="flex items-center gap-1.5 text-sm font-semibold">
                   <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
-                  <span className="truncate">{room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}</span>
+                  <span className="truncate">
+                    {room.owner ? t.room.buyerChatsTitle : room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}
+                  </span>
                 </h2>
                 <p className="truncate text-[11px] text-muted-foreground">
-                  {room.partner ? `${room.partner.name} · ${t.room.tradeChatPrivate}` : `${room.seller.name} · ${t.room.chatLiveHint}`}
+                  {room.owner
+                    ? (activeThread ? `${activeThread.buyerName} · ${t.room.tradeChatPrivate}` : t.room.tradeChatPrivate)
+                    : `${room.seller.name} · ${t.room.chatLiveHint}`}
                 </p>
               </div>
               <button
@@ -644,25 +663,61 @@ export function RoomView({
               </button>
             </div>
 
+            {room.owner && room.chatThreads.length > 0 && (
+              <div className="flex gap-1.5 overflow-x-auto border-b border-border bg-muted/40 px-3 py-2 [scrollbar-width:none]">
+                {room.chatThreads.map(thread => {
+                  const selected = thread.buyerId === activeThread?.buyerId;
+                  return (
+                    <button
+                      key={thread.buyerId}
+                      type="button"
+                      onClick={() => setSelectedBuyerId(thread.buyerId)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                        selected
+                          ? "bg-primary text-white"
+                          : "bg-card text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      <span className="max-w-28 truncate">{thread.buyerName}</span>
+                      {thread.isWinner && (
+                        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${selected ? "bg-white/20 text-white" : "bg-primary/10 text-primary"}`}>
+                          {t.room.winnerTag}
+                        </span>
+                      )}
+                      {thread.messages.length > 0 && (
+                        <span className={`text-[10px] tabular-nums ${selected ? "text-white/85" : "text-muted-foreground"}`}>
+                          ({thread.messages.length})
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="max-h-72 min-h-44 space-y-2 overflow-y-auto bg-background p-3">
-              {room.messages.length ? (
-                room.messages.map(msg => (
+              {!activeThread ? (
+                <p className="py-10 text-center text-xs text-muted-foreground">
+                  {room.owner ? t.room.noBuyerChatsYet : t.room.tradeChatEmpty}
+                </p>
+              ) : activeThread.messages.length ? (
+                activeThread.messages.map(msg => (
                   <div
                     key={msg.id}
                     className={`flex flex-col ${msg.yours ? "items-end" : "items-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-lg border px-3 py-2 text-sm break-words ${
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm break-words ${
                         msg.yours
-                          ? "border-primary/25 bg-primary/10 text-foreground"
-                          : "border-border bg-muted text-foreground"
+                          ? "bg-primary/12 text-foreground"
+                          : "bg-muted text-foreground"
                       }`}
                     >
                       <p className="whitespace-pre-wrap">{msg.body}</p>
                     </div>
                     <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
                       <span>{msg.yours ? `${msg.senderName}${t.room.youSuffix}` : msg.senderName}</span>
-                      {msg.isSeller && <span className="rounded bg-secondary px-1 py-0.5 text-[10px] font-semibold text-primary">{t.room.seller}</span>}
+                      {msg.isSeller && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">{t.room.seller}</span>}
                       <span>· {chatTime.format(new Date(msg.createdAt))}</span>
                     </p>
                   </div>
@@ -673,7 +728,14 @@ export function RoomView({
               <div ref={chatEndRef} />
             </div>
 
-            {room.signedIn ? (
+            {!room.signedIn ? (
+              <div className="border-t border-border bg-card p-3">
+                <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ className: "w-full" })}>
+                  <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden />
+                  {t.room.signInToChat}
+                </Link>
+              </div>
+            ) : activeThread?.canSend ? (
               <div className="border-t border-border bg-card p-2.5">
                 <form onSubmit={sendChat} className="flex items-center gap-2">
                   <input
@@ -691,14 +753,11 @@ export function RoomView({
                 </form>
                 {chatError && <p role="alert" className="mt-1.5 text-xs text-destructive">{chatError}</p>}
               </div>
-            ) : (
-              <div className="border-t border-border bg-card p-3">
-                <Link href={"/signup?returnTo=" + encodeURIComponent(href)} className={buttonVariants({ className: "w-full" })}>
-                  <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden />
-                  {t.room.signInToChat}
-                </Link>
-              </div>
-            )}
+            ) : activeThread ? (
+              <p className="border-t border-border bg-muted/40 px-3.5 py-2.5 text-center text-xs text-muted-foreground">
+                {t.room.chatHistoryOnly}
+              </p>
+            ) : null}
           </section>
         )}
 
@@ -706,17 +765,17 @@ export function RoomView({
           type="button"
           onClick={() => setChatOpen(open => !open)}
           aria-expanded={chatOpen}
-          aria-label={room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}
-          className="fixed right-4 bottom-18 z-40 inline-flex size-13 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:bg-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:bottom-6"
+          aria-label={room.owner ? t.room.buyerChatsTitle : room.status === "LIVE" ? t.room.chatWithSeller : t.room.tradeChatTitle}
+          className="fixed right-4 bottom-18 z-40 inline-flex size-13 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-transform hover:bg-primary-hover active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:bottom-6"
         >
           {chatOpen ? (
             <X size={20} strokeWidth={ICON_STROKE} aria-hidden />
           ) : (
             <MessageCircle size={20} strokeWidth={ICON_STROKE} aria-hidden />
           )}
-          {!chatOpen && (unreadCount > 0 || room.messages.length > 0) && (
+          {!chatOpen && (unreadCount > 0 || totalMessages > 0) && (
             <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full border border-border bg-card px-1 text-[11px] font-bold text-foreground tabular-nums shadow-xs">
-              {unreadCount > 0 ? unreadCount : room.messages.length}
+              {unreadCount > 0 ? unreadCount : totalMessages}
             </span>
           )}
         </button>

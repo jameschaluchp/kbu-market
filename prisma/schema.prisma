@@ -85,7 +85,8 @@ model User {
   ratingsGiven      Rating[]            @relation("Rater")
   ratingsReceived   Rating[]            @relation("RatedUser")
   reports           Report[]
-  messages          Message[]
+  messagesSent      Message[]           @relation("SentMessages")
+  buyerThreads      Message[]           @relation("BuyerMessages")
 }
 
 model Session {
@@ -211,8 +212,10 @@ model Message {
   createdAt DateTime @default(now())
   itemId    String
   item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  buyerId   String
+  buyer     User     @relation("BuyerMessages", fields: [buyerId], references: [id], onDelete: Cascade)
   senderId  String
-  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  sender    User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
 
-  @@index([itemId, createdAt])
+  @@index([itemId, buyerId, createdAt])
 }

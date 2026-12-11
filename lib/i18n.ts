@@ -114,7 +114,11 @@ export interface Messages {
     tradeChatTitle: string;
     tradeChatPrivate: string;
     chatWithSeller: string;
+    buyerChatsTitle: string;
     chatLiveHint: string;
+    noBuyerChatsYet: string;
+    chatHistoryOnly: string;
+    winnerTag: string;
     signInToChat: string;
     tradeChatEmpty: string;
     tradeChatPlaceholder: string;
@@ -422,7 +426,11 @@ export const messages: Record<Locale, Messages> = {
       tradeChatTitle: "แชทผู้ซื้อ-ผู้ขาย",
       tradeChatPrivate: "เห็นเฉพาะผู้ซื้อและผู้ขาย",
       chatWithSeller: "แชทกับผู้ขาย",
-      chatLiveHint: "สอบถามสภาพสินค้าหรือนัดรับในม.ได้ทันที",
+      buyerChatsTitle: "แชทจากผู้สนใจซื้อ",
+      chatLiveHint: "แชทส่วนตัว 1 ต่อ 1 กับผู้ขาย",
+      noBuyerChatsYet: "ยังไม่มีผู้ซื้อทักแชทเข้ามา",
+      chatHistoryOnly: "รายการนี้ปิดแล้ว — เก็บประวัติแชทไว้เป็นหลักฐาน",
+      winnerTag: "ผู้ซื้อ",
       signInToChat: "เข้าสู่ระบบเพื่อแชทกับผู้ขาย",
       tradeChatEmpty: "ส่งข้อความเพื่อนัดเวลาและสถานที่รับของได้เลย",
       tradeChatPlaceholder: "พิมพ์ข้อความถึงคู่ค้า…",
@@ -735,7 +743,11 @@ export const messages: Record<Locale, Messages> = {
       tradeChatTitle: "Trade chat",
       tradeChatPrivate: "Private to buyer & seller",
       chatWithSeller: "Chat with seller",
-      chatLiveHint: "Ask about condition, pickup, or details",
+      buyerChatsTitle: "Buyer chats",
+      chatLiveHint: "Private 1-on-1 chat with seller",
+      noBuyerChatsYet: "No buyer messages yet.",
+      chatHistoryOnly: "Listing closed — chat history preserved for reference.",
+      winnerTag: "Buyer",
       signInToChat: "Sign in to chat with seller",
       tradeChatEmpty: "Send a message to coordinate pickup time and spot.",
       tradeChatPlaceholder: "Message your trade partner…",

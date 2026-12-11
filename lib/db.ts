@@ -60,6 +60,34 @@ export function ensureUserSchema(): Promise<void> {
           WHEN duplicate_object THEN NULL;
         END $$;
       `);
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE "Message"
+          ADD COLUMN IF NOT EXISTS "buyerId" TEXT
+      `);
+      await prisma.$executeRawUnsafe(`
+        UPDATE "Message" m
+        SET "buyerId" = COALESCE(
+          CASE WHEN m."senderId" <> i."sellerId" THEN m."senderId" END,
+          i."winnerId",
+          m."senderId"
+        )
+        FROM "Item" i
+        WHERE m."itemId" = i.id AND m."buyerId" IS NULL
+      `);
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE "Message"
+          ALTER COLUMN "buyerId" SET NOT NULL
+      `);
+      await prisma.$executeRawUnsafe(`
+        CREATE INDEX IF NOT EXISTS "Message_itemId_buyerId_createdAt_idx" ON "Message"("itemId", "buyerId", "createdAt")
+      `);
+      await prisma.$executeRawUnsafe(`
+        DO $$ BEGIN
+          ALTER TABLE "Message" ADD CONSTRAINT "Message_buyerId_fkey" FOREIGN KEY ("buyerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+        EXCEPTION
+          WHEN duplicate_object THEN NULL;
+        END $$;
+      `);
     })().catch(error => {
       globalDb.schemaReady = undefined;
       throw error;

@@ -177,26 +177,46 @@ export async function chooseDropOff(itemId: string, viewerId: string, point: unk
   });
 }
 
-export async function sendTradeMessage(itemId: string, viewerId: string, body: unknown) {
+export async function sendTradeMessage(itemId: string, viewerId: string, body: unknown, targetBuyerId?: unknown) {
   return marketTransaction(async tx => {
     const item = await tx.item.findUnique({
       where: { id: itemId },
       select: { id: true, status: true, sellerId: true, winnerId: true },
     });
     if (!item) throw new MarketError("Listing not found.", 404);
-    const isPartner = !!item.winnerId && (viewerId === item.sellerId || viewerId === item.winnerId);
-    if (item.status !== "LIVE" && !isPartner) {
-      throw new MarketError("Only the seller and buyer can chat about this closed trade.", 403);
+
+    let buyerId: string;
+    if (viewerId === item.sellerId) {
+      if (typeof targetBuyerId !== "string" || !targetBuyerId.trim() || targetBuyerId === item.sellerId) {
+        throw new MarketError("Choose a buyer conversation to reply to.", 400);
+      }
+      const candidate = targetBuyerId.trim();
+      const isWinner = item.winnerId === candidate;
+      const hasThread = isWinner || !!(await tx.message.findFirst({
+        where: { itemId, buyerId: candidate },
+        select: { id: true },
+      }));
+      if (!hasThread) {
+        throw new MarketError("Buyer conversation not found.", 404);
+      }
+      buyerId = candidate;
+    } else {
+      const isWinner = item.winnerId === viewerId;
+      if (item.status !== "LIVE" && !isWinner) {
+        throw new MarketError("This listing has closed. Only the seller and buyer can continue chatting.", 403);
+      }
+      buyerId = viewerId;
     }
+
     const text = typeof body === "string" ? body.trim() : "";
     if (!text || text.length > 500) {
       throw new MarketError("Enter a message between 1 and 500 characters.", 400);
     }
     const created = await tx.message.create({
-      data: { itemId, senderId: viewerId, body: text },
+      data: { itemId, buyerId, senderId: viewerId, body: text },
       select: { id: true },
     });
-    return { id: created.id, message: "Message sent." };
+    return { id: created.id, buyerId, message: "Message sent." };
   });
 }
 

@@ -12,7 +12,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     await ensureUserSchema();
     const { id } = await params;
     const body = await request.json().catch(() => null);
-    const result = await sendTradeMessage(id, viewer.id, body?.body);
+    const result = await sendTradeMessage(id, viewer.id, body?.body, body?.buyerId);
     notifyListing(id);
     return Response.json(result, { status: 201 });
   } catch (error) {
