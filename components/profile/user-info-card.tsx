@@ -30,7 +30,7 @@ export function UserInfoCard({ user }: { user: ProfileUser }) {
 
   return (
     <header className="panel overflow-hidden">
-      <div className="relative bg-linear-to-br from-[#3a165b] to-primary px-5 py-6 text-primary-foreground sm:px-7 sm:py-7">
+      <div className="relative bg-linear-to-br from-primary-dark to-primary px-5 py-6 text-primary-foreground sm:px-7 sm:py-7">
         <div aria-hidden className="pointer-events-none absolute -top-14 -right-14 size-44 rounded-full border-20 border-white/10" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">

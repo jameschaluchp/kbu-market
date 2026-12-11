@@ -3,6 +3,7 @@ import { ActivityTabs, type ProfileBid, type ProfileListing, type ProfileWin } f
 import { UserInfoCard } from "@/components/profile/user-info-card";
 import { WalletCard, type WalletEntry } from "@/components/profile/wallet-card";
 import { prisma } from "@/lib/db";
+import { settleExpired } from "@/lib/market";
 import { getViewer } from "@/lib/session";
 
 export const metadata = { title: "Profile" };
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function Profile() {
   const viewer = await getViewer();
   if (!viewer) redirect("/signup?returnTo=%2Fprofile");
+  await settleExpired();
 
   const [account, rawListings, rawBids, rawWins, rawLedger, activeBidItems] = await Promise.all([
     prisma.user.findUniqueOrThrow({

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: "KBU Market", template: "%s | KBU Market" },
   description: "A second-hand marketplace for students at Kasem Bundit University.",
 };
-export const viewport: Viewport = { themeColor: "#57218a", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#a43714", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const viewer = await getViewer();

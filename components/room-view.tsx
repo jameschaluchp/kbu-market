@@ -105,15 +105,15 @@ export function RoomView({ initialRoom }: { initialRoom: Room }) {
   return <div className="space-y-5">
     <Link href="/" className="inline-flex min-h-10 items-center gap-2 text-sm font-extrabold text-primary"><ArrowLeft size={16} aria-hidden /> Browse listings</Link>
     <div className="grid items-start gap-5 md:grid-cols-[1.1fr_1fr] lg:gap-8">
-      <div className="space-y-4">
-        <div className="panel aspect-[1.5] overflow-hidden bg-secondary"><ListingPhoto url={room.photoUrl} eager /></div>
-        <section className="panel space-y-2 p-5">
+      <div className="contents md:block md:space-y-4">
+        <div className="panel order-3 aspect-[1.65] overflow-hidden bg-secondary"><ListingPhoto url={room.photoUrl} eager /></div>
+        <section className="panel order-4 space-y-2 p-5">
           <h2>About this item</h2>
           <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{room.description}</p>
         </section>
       </div>
-      <div className="space-y-4">
-        <section className="panel space-y-4 p-5 sm:p-6">
+      <div className="contents md:block md:space-y-4">
+        <section className="panel order-1 space-y-4 p-4 sm:p-6">
           <div className="flex flex-wrap gap-2">
             <Badge className={room.saleType === "FLASH_AUCTION" ? "bg-accent text-accent-foreground" : undefined}>{saleTypes[room.saleType]}</Badge>
             <Badge>{categories[room.category]}</Badge><Badge>{conditions[room.condition]}</Badge>
@@ -139,7 +139,7 @@ export function RoomView({ initialRoom }: { initialRoom: Room }) {
           {room.status === "LIVE" && room.leading && <Badge className="bg-accent text-accent-foreground">You’re the highest bidder</Badge>}
         </section>
 
-        {room.status !== "LIVE" && <section className="panel space-y-4 p-5">
+        {room.status !== "LIVE" && <section className="panel order-2 space-y-4 p-5">
           <h2 className="flex items-center gap-2"><Trophy size={21} className="text-primary" aria-hidden />
             {room.winner ? (room.status === "RESERVED" ? "You reserved this item!" : auction ? "You won the auction!" : "Purchase complete")
               : room.status === "RESERVED" ? "Item reserved" : room.status === "SOLD" ? (auction ? "Auction won" : "Item sold") : "Listing closed"}
@@ -167,7 +167,7 @@ export function RoomView({ initialRoom }: { initialRoom: Room }) {
           </>}
         </section>}
 
-        {auction && <section className="panel space-y-3 p-5">
+        {auction && <section className="panel order-5 space-y-3 p-5">
           <div className="flex items-center justify-between gap-3"><h2>Bid activity</h2><Badge>{room.bidCount} {room.bidCount === 1 ? "bid" : "bids"}</Badge></div>
           {room.bids.length ? <ol className="max-h-72 divide-y divide-border overflow-auto">
             {room.bids.map((entry, index) => <li key={entry.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">

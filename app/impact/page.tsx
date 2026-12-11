@@ -8,11 +8,13 @@ import { COMMUNITY_FUND_RATE, IMPACT_FACTORS } from "@/components/impact/factors
 import { ImpactMetricCards } from "@/components/impact/metric-cards";
 import { campuses, categories } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
+import { settleExpired } from "@/lib/market";
 
 export const metadata = { title: "Community impact" };
 export const dynamic = "force-dynamic";
 
 export default async function Impact() {
+  await settleExpired();
   const [groups, liveCount] = await Promise.all([
     prisma.item.groupBy({
       by: ["category", "campus", "saleType"],
@@ -79,7 +81,7 @@ export default async function Impact() {
 
   return (
     <div className="space-y-6">
-      <header className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#3a165b] to-primary px-6 py-7 text-primary-foreground sm:px-9 sm:py-9">
+      <header className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary-dark to-primary px-6 py-7 text-primary-foreground sm:px-9 sm:py-9">
         <div aria-hidden className="pointer-events-none absolute -top-20 -right-24 size-72 rounded-full border-28 border-white/10" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 right-8 size-56 rounded-full bg-white/10" />
 
