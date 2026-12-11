@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { QrCode } from "lucide-react";
 import qrcode from "qrcode-generator";
+import { ICON_STROKE } from "@/components/icons";
 
 export function auctionShareUrl(requestHeaders: Headers, id: string) {
   const host = requestHeaders.get("x-forwarded-host")?.split(",")[0].trim()
@@ -31,8 +32,8 @@ export function AuctionShare({ url }: { url: string }): ReactNode {
   const viewSize = size + quietZone * 2;
   const pixels = viewSize * 4;
   return <details className="group relative">
-    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground marker:hidden hover:bg-secondary">
-      <QrCode size={17} aria-hidden /> Scan to bid
+    <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground marker:hidden hover:bg-secondary">
+      <QrCode size={17} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> Scan to bid
     </summary>
     <div className="panel absolute right-0 z-30 mt-2 w-max max-w-[85vw] space-y-2 p-3 shadow-sm">
       <p className="text-center text-xs font-bold text-muted-foreground">Open this auction on a phone</p>

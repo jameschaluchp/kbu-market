@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Wallet } from "lucide-react";
 import type { WalletTransactionType } from "@prisma/client";
+import { ICON_STROKE } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { coins } from "@/lib/catalog";
 
@@ -34,7 +36,10 @@ export function WalletCard({ balance, heldCoins, transactions }: WalletCardProps
   return <section aria-labelledby="wallet-heading" className="panel">
     <div className="p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="wallet-heading">KBU Coins wallet</h2>
+        <h2 id="wallet-heading" className="flex items-center gap-2">
+          <Wallet size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+          KBU Coins wallet
+        </h2>
         <Badge>Demo data</Badge>
       </div>
       <p className="mt-2 text-3xl font-bold tabular-nums">{coins(balance)} <span className="text-sm font-normal text-muted-foreground">coins</span></p>

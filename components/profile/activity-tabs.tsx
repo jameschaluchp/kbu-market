@@ -2,7 +2,9 @@
 
 import { useState, type KeyboardEvent } from "react";
 import Link from "next/link";
+import { Gavel, MapPin, Package, Trophy } from "lucide-react";
 import type { Campus, ItemStatus, SaleType } from "@prisma/client";
+import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { campuses, coins, saleTypes } from "@/lib/catalog";
@@ -73,10 +75,10 @@ function ItemThumb({ photoUrl, title }: { photoUrl: string; title: string }) {
 export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
   const [active, setActive] = useState<TabKey>("listings");
 
-  const tabs: { key: TabKey; label: string; count: number }[] = [
-    { key: "listings", label: "My listings", count: listings.length },
-    { key: "bids", label: "My bids", count: bids.length },
-    { key: "wins", label: "My wins", count: wins.length },
+  const tabs: { key: TabKey; label: string; count: number; Icon: typeof Package }[] = [
+    { key: "listings", label: "My listings", count: listings.length, Icon: Package },
+    { key: "bids", label: "My bids", count: bids.length, Icon: Gavel },
+    { key: "wins", label: "My wins", count: wins.length, Icon: Trophy },
   ];
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -103,7 +105,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
           aria-label="Your marketplace activity"
           className="grid grid-cols-3 gap-1.5"
         >
-          {tabs.map(({ key, label, count }, index) => {
+          {tabs.map(({ key, label, count, Icon }, index) => {
             const selected = active === key;
             return (
               <button
@@ -124,6 +126,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                 )}
               >
                 <span className="flex items-center gap-1.5">
+                  <Icon size={16} strokeWidth={ICON_STROKE} aria-hidden className={selected ? "text-primary" : "text-muted-foreground"} />
                   <span>{label}</span>
                 </span>
                 <span
@@ -173,7 +176,8 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                           >
                             {item.title}
                           </Link>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                            <SaleTypeIcon saleType={item.saleType} size={16} />
                             {saleTypes[item.saleType]} ·{" "}
                             <span className="font-medium text-foreground tabular-nums">
                               {item.price === 0 ? "Free" : `${coins(item.price)} coins`}
@@ -181,6 +185,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                             {item.bidCount > 0 && ` · ${item.bidCount} ${item.bidCount === 1 ? "bid" : "bids"}`}
                           </p>
                           <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
                             {campuses[item.campus]}
                           </p>
                         </div>
@@ -312,6 +317,7 @@ export function ActivityTabs({ listings, bids, wins }: ActivityTabsProps) {
                           {item.sellerName}: <strong className="text-foreground">{item.sellerLineId}</strong>
                         </span>
                         <span className="inline-flex items-center gap-1">
+                          <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
                           {item.dropOffPoint
                             ? `${campuses[item.campus]} · ${item.dropOffPoint}`
                             : `${campuses[item.campus]} · Choose drop-off in listing`}

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, X } from "lucide-react";
+import { BadgeCheck, Bell, Clock, Gavel, Gift, MapPin, ShoppingCart, X, Zap } from "lucide-react";
+import { CategoryIcon, ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { campuses, categories, coins, conditions, dropOffPoints, LATE_BID_EXTENSION_SECONDS, saleTypes } from "@/lib/catalog";
@@ -124,20 +125,30 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
       </div>
       <div className="contents md:col-start-2 md:row-start-1 md:grid md:gap-3">
         <section className="row-start-1 min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 font-medium text-foreground">
+              <SaleTypeIcon saleType={room.saleType} size={16} />
+              {room.saleType === "BUY_NOW" ? "Buy It Now" : saleTypes[room.saleType]}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              · <CategoryIcon category={room.category} size={16} className="text-muted-foreground" /> {categories[room.category]}
+            </span>
+          </div>
           <h1 className="break-words">{room.title}</h1>
           <p className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
             <span>Condition: <strong className="font-medium text-foreground">{conditions[room.condition]}</strong></span>
-            <span>· {categories[room.category]}</span>
-            {room.isDemo && <span>· Demo data</span>}
           </p>
         </section>
         <section className="panel row-start-4 space-y-1 p-3 md:row-start-2">
           <p className="text-xs text-muted-foreground">Seller</p>
           <div className="flex flex-wrap items-center gap-2">
             <p className="break-words text-sm font-semibold">{room.seller.name}</p>
-            {room.seller.verified && <Badge><ShieldCheck size={13} aria-hidden /> KBU Verified</Badge>}
+            {room.seller.verified && <Badge><BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> KBU Verified</Badge>}
           </div>
-          <p className="break-words text-sm text-muted-foreground">{campuses[room.campus]} · {room.seller.faculty}</p>
+          <p className="inline-flex flex-wrap items-center gap-1 break-words text-sm text-muted-foreground">
+            <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
+            {campuses[room.campus]} · {room.seller.faculty}
+          </p>
         </section>
         <section aria-label="Price and offers" className="panel row-start-3 space-y-3 p-4">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
@@ -148,8 +159,14 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
               </p>
             </div>
             {auction && <div className="text-right text-sm text-muted-foreground">
-              <a href="#bid-activity" className="underline underline-offset-2">{room.bidCount} {room.bidCount === 1 ? "bid" : "bids"}</a>
-              {room.endsAt && <p className="mt-1 font-semibold text-foreground tabular-nums">{room.status === "LIVE" && !ended ? remaining(room.endsAt, now) + " left" : "Ended"}</p>}
+              <a href="#bid-activity" className="inline-flex items-center gap-1 underline underline-offset-2">
+                <Gavel size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
+                {room.bidCount} {room.bidCount === 1 ? "bid" : "bids"}
+              </a>
+              {room.endsAt && <p className="mt-1 inline-flex items-center justify-end gap-1 font-semibold text-foreground tabular-nums">
+                <Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+                {room.status === "LIVE" && !ended ? remaining(room.endsAt, now) + " left" : "Ended"}
+              </p>}
             </div>}
           </div>
           {room.status === "LIVE" && room.leading && <p className="text-sm font-semibold">You’re the highest bidder</p>}
@@ -163,14 +180,21 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
                   <label className="min-w-0 flex-1">Bid amount <span className="sr-only">in KBU Coins</span>
                     <input name="amount" type="number" inputMode="numeric" min={room.minimum} max={1_000_000} required placeholder={String(room.minimum)} />
                   </label>
-                  <Button type="submit" disabled={pending}>Place bid</Button>
+                  <Button type="submit" disabled={pending}>
+                    {room.saleType === "FLASH_AUCTION" ? <Zap size={16} strokeWidth={ICON_STROKE} aria-hidden /> : <Gavel size={16} strokeWidth={ICON_STROKE} aria-hidden />}
+                    Place bid
+                  </Button>
                 </form>
                 {room.saleType === "FLASH_AUCTION" && <div className="flex flex-wrap gap-2">
                   <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+5 coins</Button>
                   <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+10 coins</Button>
                 </div>}
               </> : <Button className="w-full" disabled={pending} onClick={() => submit("/offer", { kind: room.saleType === "BUY_NOW" ? "buy" : "reserve" })}>
-                {room.saleType === "BUY_NOW" ? "Buy It Now" : "Reserve for free"}
+                {room.saleType === "BUY_NOW" ? (
+                  <><ShoppingCart size={16} strokeWidth={ICON_STROKE} aria-hidden /> Buy It Now</>
+                ) : (
+                  <><Gift size={16} strokeWidth={ICON_STROKE} aria-hidden /> Reserve for free</>
+                )}
               </Button>}
             {notice && <Notice {...notice} />}
           </div>}
@@ -195,7 +219,7 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
           event.preventDefault();
           void submit("/drop-off", { point: String(new FormData(event.currentTarget).get("point")) });
         }}>
-          <label>Drop-off at {campuses[room.campus]}
+          <label><span className="inline-flex items-center gap-1.5"><MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> Drop-off at {campuses[room.campus]}</span>
             <select name="point" key={room.dropOffPoint} defaultValue={room.dropOffPoint ?? ""} required>
               <option value="" disabled>Choose a public meeting point</option>
               {dropOffPoints[room.campus].map(point => <option key={point}>{point}</option>)}
@@ -239,8 +263,9 @@ export function RoomView({ initialRoom, sharing }: { initialRoom: Room; sharing?
     </section>}
 
     {outbid && <div role="alert" className="panel fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-center gap-3 border-l-4 border-l-primary p-3 shadow-sm">
+      <Bell size={18} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
       <div className="flex-1 text-sm"><strong>You’ve been outbid.</strong><p>The current bid is {coins(room.price)} coins.</p></div>
-      <button className="grid size-10 place-items-center rounded-md hover:bg-muted" aria-label="Dismiss notification" onClick={() => setOutbid(false)}><X size={18} aria-hidden /></button>
+      <button className="grid size-10 place-items-center rounded-md hover:bg-muted" aria-label="Dismiss notification" onClick={() => setOutbid(false)}><X size={18} strokeWidth={ICON_STROKE} aria-hidden /></button>
     </div>}
   </div>;
 }

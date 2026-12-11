@@ -1,3 +1,5 @@
+import { BadgeCheck, MapPin, Wallet } from "lucide-react";
+import { ICON_STROKE } from "@/components/icons";
 import { KbuLogo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +24,10 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
       <div className="space-y-3">
         <KbuLogo size={36} showTagline />
         <h1>Create a KBU Market account</h1>
-        <p className="text-sm text-muted-foreground">Use your KBU student ID to join. This demo checks the ID format and gives you 2,000 demo KBU Coins.</p>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1"><BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> KBU student ID format check</span>
+          <span className="inline-flex items-center gap-1"><Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> 2,000 demo KBU Coins in wallet</span>
+        </p>
       </div>
       {params.error && errors[params.error] && <p role="alert" className="text-sm font-bold text-destructive">{errors[params.error]}</p>}
       <form action="/api/session" method="post" className="grid gap-4">
@@ -41,7 +46,13 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
       {demos.map(demo => <form key={demo.id} method="post" action="/api/session">
         <input type="hidden" name="returnTo" value={returnTo} />
         <input type="hidden" name="demoId" value={demo.id} />
-        <Button variant="outline" type="submit" className="w-full justify-between">{demo.name}<span className="text-xs text-muted-foreground">{campuses[demo.campus]}</span></Button>
+        <Button variant="outline" type="submit" className="w-full justify-between">
+          <span>{demo.name}</span>
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden />
+            {campuses[demo.campus]}
+          </span>
+        </Button>
       </form>)}
     </section>}
   </div>;

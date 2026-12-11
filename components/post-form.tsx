@@ -3,7 +3,9 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { SaleType } from "@prisma/client";
+import { Camera, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { categories, conditions, saleTypes } from "@/lib/catalog";
 
 async function preparePhoto(file: File) {
@@ -80,7 +82,7 @@ export function PostForm() {
 
   return <form onSubmit={post} className="space-y-4">
     <section className="panel space-y-4 p-5 sm:p-6">
-      <h2>Photo</h2>
+      <h2 className="flex items-center gap-2"><Camera size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> Photo</h2>
       {photo && <img src={photo.url} alt="Listing photo preview" className="max-h-64 w-full rounded-md bg-secondary object-contain" />}
       <label>Choose one photo<input type="file" accept="image/*" onChange={selectPhoto} disabled={pending} /></label>
       {preparing && <p role="status" className="text-sm text-muted-foreground">Preparing photo…</p>}
@@ -100,13 +102,13 @@ export function PostForm() {
       </div>
     </section>
     <section className="panel grid gap-4 p-5 sm:p-6">
-      <h2>How to sell it</h2>
+      <h2 className="flex items-center gap-2"><SaleTypeIcon saleType={type} size={18} className="text-primary" /> How to sell it</h2>
       <label>Sale type<select name="saleType" value={type} onChange={event => setType(event.target.value as SaleType)}>
         {Object.entries(saleTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
       {type === "FLASH_AUCTION" && <>
         <p className="text-sm text-muted-foreground">Starts at 1 coin. Bidders can raise the price in steps of at least 5 coins.</p>
-        <label>Duration<select name="minutes" defaultValue="3">
+        <label><span className="inline-flex items-center gap-1.5"><Clock size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" /> Duration</span><select name="minutes" defaultValue="3">
           {[1, 2, 3, 4, 5].map(minutes => <option key={minutes} value={minutes}>{minutes} {minutes === 1 ? "minute" : "minutes"}</option>)}
         </select></label>
       </>}

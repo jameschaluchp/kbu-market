@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Clock, Gift, Zap } from "lucide-react";
 import type { Prisma } from "@prisma/client";
+import { ICON_STROKE } from "@/components/icons";
 import { Feed } from "@/components/feed";
 import { BrowseFilterForm } from "@/components/browse-filters";
 import { browseLink, readBrowseFilters } from "@/lib/browse";
@@ -43,9 +44,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   }));
 
   const tabs = [
-    { href: browseLink(filters, { sort: undefined, sale: sale === "PASS_IT_ON" ? undefined : sale }), label: "Ending soon", active: !sort && sale !== "PASS_IT_ON" },
-    { href: browseLink(filters, { sort: "new", sale: sale === "PASS_IT_ON" ? undefined : sale }), label: "Newly listed", active: sort === "new" && sale !== "PASS_IT_ON" },
-    { href: browseLink(filters, { sale: "PASS_IT_ON", sort: undefined }), label: "Free items", active: sale === "PASS_IT_ON" },
+    { href: browseLink(filters, { sort: undefined, sale: sale === "PASS_IT_ON" ? undefined : sale }), label: "Ending soon", active: !sort && sale !== "PASS_IT_ON", Icon: Clock },
+    { href: browseLink(filters, { sort: "new", sale: sale === "PASS_IT_ON" ? undefined : sale }), label: "Newly listed", active: sort === "new" && sale !== "PASS_IT_ON", Icon: Zap },
+    { href: browseLink(filters, { sale: "PASS_IT_ON", sort: undefined }), label: "Free items", active: sale === "PASS_IT_ON", Icon: Gift },
   ];
   const filterKey = browseLink(filters);
   const count = [category, sale, campus, min, max].filter(value => value !== undefined).length;
@@ -64,12 +65,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       </div>
       <details className="panel group lg:hidden">
-        <summary className="flex min-h-10 cursor-pointer items-center justify-between px-3 text-sm font-semibold">Filters{count ? ` (${count})` : ""}<ChevronDown size={15} aria-hidden className="text-muted-foreground group-open:rotate-180" /></summary>
+        <summary className="flex min-h-10 cursor-pointer items-center justify-between px-3 text-sm font-semibold">Filters{count ? ` (${count})` : ""}<ChevronDown size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground group-open:rotate-180" /></summary>
         <div className="border-t border-border p-3"><BrowseFilterForm key={filterKey} filters={filters} /></div>
       </details>
       <nav aria-label="Listing views" className="flex gap-5 border-b border-border text-sm">
-        {tabs.map(tab => <Link key={tab.label} href={tab.href} aria-current={tab.active ? "page" : undefined}
-          className={"border-b-2 py-2.5 hover:underline " + (tab.active ? "border-primary font-semibold" : "border-transparent text-muted-foreground")}>{tab.label}</Link>)}
+        {tabs.map(({ href, label, active, Icon }) => <Link key={label} href={href} aria-current={active ? "page" : undefined}
+          className={"inline-flex items-center gap-1.5 border-b-2 py-2.5 hover:underline " + (active ? "border-primary font-semibold text-foreground" : "border-transparent text-muted-foreground")}>
+          <Icon size={16} strokeWidth={ICON_STROKE} aria-hidden className={active ? "text-primary" : "text-muted-foreground"} />
+          {label}
+        </Link>)}
       </nav>
       {items.length ? <Feed items={items} serverTime={Date.now()} signedIn={!!viewer} />
         : <div className="py-6"><h2>{invalidRange ? "Check the price range" : "No listings match"}</h2><Link href="/" className="mt-2 inline-block text-sm underline">Browse all listings</Link></div>}

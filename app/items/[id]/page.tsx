@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { AuctionShare, auctionShareUrl } from "@/components/auction-share";
+import { ShareButton } from "@/components/share-button";
 import { notFound } from "next/navigation";
 import { RoomView } from "@/components/room-view";
 import { getRoom } from "@/lib/room";
@@ -11,6 +12,12 @@ export default async function Listing({ params }: { params: Promise<{ id: string
   const room = await getRoom(id, viewer?.id);
   if (!room) notFound();
   const auction = room.saleType === "AUCTION" || room.saleType === "FLASH_AUCTION";
-  const shareUrl = auction ? auctionShareUrl(await headers(), room.id) : null;
-  return <RoomView key={room.id} initialRoom={room} sharing={shareUrl ? <AuctionShare url={shareUrl} /> : null} />;
+  const shareUrl = auctionShareUrl(await headers(), room.id);
+  const sharing = shareUrl ? (
+    <div className="flex items-center gap-2">
+      <ShareButton url={shareUrl} title={room.title} />
+      {auction && <AuctionShare url={shareUrl} />}
+    </div>
+  ) : null;
+  return <RoomView key={room.id} initialRoom={room} sharing={sharing} />;
 }

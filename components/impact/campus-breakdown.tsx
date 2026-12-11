@@ -1,5 +1,6 @@
+import { MapPin, Wallet } from "lucide-react";
 import type { Campus, Category } from "@prisma/client";
-import { Badge } from "@/components/ui/badge";
+import { CategoryIcon, ICON_STROKE } from "@/components/icons";
 import { campuses, categories, coins } from "@/lib/catalog";
 import { COMMUNITY_FUND_RATE, IMPACT_FACTORS } from "./factors";
 
@@ -38,10 +39,9 @@ export function ImpactBreakdown({
       <section className="panel space-y-5 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg sm:text-xl">
-
+            <MapPin size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
             Reuse by campus
           </h2>
-          <Badge>Demo data</Badge>
         </div>
 
         <div className="space-y-4">
@@ -72,8 +72,8 @@ export function ImpactBreakdown({
 
         <div className="rounded-md border border-border bg-secondary/45 p-4 text-xs leading-relaxed text-secondary-foreground">
           <p className="flex items-center gap-1.5 font-semibold text-foreground">
-
-            About the {fundPercent}% community fund (Demo data)
+            <Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+            About the {fundPercent}% community fund
           </p>
           <p className="mt-1.5">
             The mock community fund is calculated as {fundPercent}% of settled auction and flash-auction totals ({coins(auctionTotalCoins)} coins so far). KBU Coins remain in student demo wallets with no real-money fee deducted.
@@ -89,7 +89,6 @@ export function ImpactBreakdown({
               Each completed sale or Pass-it-on reservation counts once using illustrative demo factors.
             </p>
           </div>
-          <Badge>Demo data</Badge>
         </div>
 
         <div className="overflow-x-auto">
@@ -107,7 +106,10 @@ export function ImpactBreakdown({
               {categoryStats.map(row => (
                 <tr key={row.category} className={row.items > 0 ? "text-foreground" : "text-muted-foreground"}>
                   <th scope="row" className="py-2.5 pr-3 font-medium">
-                    {categories[row.category]}
+                    <span className="inline-flex items-center gap-2">
+                      <CategoryIcon category={row.category} size={16} className={row.items > 0 ? "text-primary" : "text-muted-foreground"} />
+                      {categories[row.category]}
+                    </span>
                   </th>
                   <td className="px-2 text-right font-semibold">{row.items}</td>
                   <td className="px-2 text-right">{IMPACT_FACTORS[row.category].wasteKg.toFixed(1)}</td>
