@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { CirclePlus, Search, Shield, Sprout, UserRound } from "lucide-react";
+import { CirclePlus, Search, Shield, Sprout, UserRound, Wallet } from "lucide-react";
 import { categories, coins } from "@/lib/catalog";
 import { browseLink, readBrowseFilters } from "@/lib/browse";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,8 @@ export function MarketHeader({ balance, isAdmin = false }: { balance: number | n
             className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md border border-border bg-card px-2 py-1 text-xs font-semibold tabular-nums hover:bg-secondary sm:min-h-0 sm:gap-1.5 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-sm sm:font-semibold sm:hover:bg-transparent sm:hover:underline"
           >
             <UserRound size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
+            <span aria-hidden className="mx-0.5 h-3.5 w-px shrink-0 bg-border sm:mx-0" />
+            <Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="shrink-0 text-primary" />
             <span className="sm:hidden">{coins(balance)}</span>
             <span className="hidden sm:inline"><span className="tabular-nums">{coins(balance)}</span> {t.nav.coins}</span>
           </Link>
