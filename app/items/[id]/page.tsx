@@ -7,8 +7,14 @@ import { getLocale } from "@/lib/locale-server";
 import { getRoom } from "@/lib/room";
 import { getViewer } from "@/lib/session";
 
-export default async function Listing({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, viewer, locale] = await Promise.all([params, getViewer(), getLocale()]);
+export default async function Listing({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ edit?: string }>;
+}) {
+  const [{ id }, query, viewer, locale] = await Promise.all([params, searchParams, getViewer(), getLocale()]);
   const room = await getRoom(id, viewer?.id);
   if (!room) notFound();
   const auction = room.saleType === "AUCTION" || room.saleType === "FLASH_AUCTION";
@@ -20,5 +26,13 @@ export default async function Listing({ params }: { params: Promise<{ id: string
     </div>
   ) : null;
   const demoLogin = process.env.DEMO_LOGIN !== "0";
-  return <RoomView key={room.id} initialRoom={room} sharing={sharing} demoLogin={demoLogin} />;
+  return (
+    <RoomView
+      key={room.id}
+      initialRoom={room}
+      sharing={sharing}
+      demoLogin={demoLogin}
+      initialEdit={query.edit === "1"}
+    />
+  );
 }

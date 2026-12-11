@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Bell, Clock, Gavel, Gift, MapPin, MessageCircle, Send, ShoppingCart, X, Zap } from "lucide-react";
+import type { Condition } from "@prisma/client";
+import { BadgeCheck, Bell, Clock, Gavel, Gift, MapPin, MessageCircle, Pencil, Send, ShoppingCart, Trash2, X, Zap } from "lucide-react";
 import { CategoryIcon, ICON_STROKE, SaleTypeIcon } from "@/components/icons";
 import { DemoBanner } from "@/components/demo-banner";
 import { useLanguage } from "@/components/language-provider";
 import { WatchlistButton } from "@/components/watchlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { baht, dropOffPoints, LATE_BID_EXTENSION_SECONDS } from "@/lib/catalog";
+import { baht, conditions, dropOffPoints, LATE_BID_EXTENSION_SECONDS } from "@/lib/catalog";
 import { facultyLabel } from "@/lib/faculties";
 import type { Offer } from "@/lib/market";
 import type { Room } from "@/lib/room";
@@ -24,16 +25,24 @@ export function RoomView({
   initialRoom,
   sharing,
   demoLogin = true,
+  initialEdit = false,
 }: {
   initialRoom: Room;
   sharing?: ReactNode;
   demoLogin?: boolean;
+  initialEdit?: boolean;
 }) {
   const [room, setRoom] = useState(initialRoom);
   const { locale, t } = useLanguage();
   const [outbid, setOutbid] = useState(false);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
+  const [editing, setEditing] = useState(initialEdit && initialRoom.owner && initialRoom.status === "LIVE");
+  const [editTitle, setEditTitle] = useState(initialRoom.title);
+  const [editPrice, setEditPrice] = useState(String(initialRoom.price));
+  const [editCondition, setEditCondition] = useState<Condition>(initialRoom.condition);
+  const [editDescription, setEditDescription] = useState(initialRoom.description);
+  const [removing, setRemoving] = useState(false);
   const [pickupPoint, setPickupPoint] = useState(initialRoom.dropOffPoint ?? "");
   const [pickupTime, setPickupTime] = useState(initialRoom.dropOffTime ?? "");
   const [chatOpen, setChatOpen] = useState(false);
@@ -176,6 +185,73 @@ export function RoomView({
     void submit("/offer", { kind: "bid", amount });
   }
 
+  function startEditing() {
+    setEditTitle(room.title);
+    setEditPrice(String(room.price));
+    setEditCondition(room.condition);
+    setEditDescription(room.description);
+    setNotice(undefined);
+    setEditing(true);
+  }
+
+  async function saveListingEdits(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setNotice(undefined);
+    const canEditPrice = room.saleType === "BUY_NOW" || (auction && room.bidCount === 0);
+    try {
+      const payload: Record<string, unknown> = {
+        title: editTitle,
+        description: editDescription,
+        condition: editCondition,
+      };
+      if (canEditPrice) payload.price = Number(editPrice);
+      const response = await fetch(endpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setNotice({ text: result.error ?? "Could not save changes.", error: true });
+        return;
+      }
+      setEditing(false);
+      setNotice({ text: result.message ?? "Listing updated." });
+      await refresh();
+      router.refresh();
+    } catch {
+      setNotice({ text: "Connection interrupted. Try saving again.", error: true });
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function handleRemoveListing() {
+    const promptText = room.bidCount > 0
+      ? t.room.confirmRemoveWithBids(room.title, room.bidCount)
+      : t.room.confirmRemove(room.title);
+    if (!window.confirm(promptText)) return;
+    setRemoving(true);
+    setNotice(undefined);
+    try {
+      const response = await fetch(endpoint, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) {
+        setNotice({ text: result.error ?? "Could not remove listing.", error: true });
+        setRemoving(false);
+        return;
+      }
+      router.push("/profile");
+      router.refresh();
+    } catch {
+      setNotice({ text: "Connection interrupted. Try removing again.", error: true });
+      setRemoving(false);
+    }
+  }
+
+  const canEditPrice = room.saleType === "BUY_NOW" || (auction && room.bidCount === 0);
+
   const sellerFacultyText = facultyLabel(room.seller.faculty, locale);
   const specs = [
     [t.room.conditionLabel, t.conditions[room.condition]],
@@ -297,15 +373,115 @@ export function RoomView({
             {notice && <Notice {...notice} />}
           </div>}
           {room.status === "LIVE" && !ended && auction && <p className="text-xs text-muted-foreground">{t.room.lateBidNote(LATE_BID_EXTENSION_SECONDS)}</p>}
+          {room.status === "LIVE" && room.owner && (
+            <div className="space-y-3 border-t border-border pt-3">
+              <p className="text-xs font-medium text-muted-foreground">{t.room.yourListing}</p>
+              {editing ? (
+                <form onSubmit={saveListingEdits} className="space-y-3">
+                  <label>
+                    {t.post.itemTitle}
+                    <input
+                      value={editTitle}
+                      onChange={event => setEditTitle(event.target.value)}
+                      maxLength={90}
+                      required
+                    />
+                  </label>
+                  {room.saleType !== "PASS_IT_ON" && (
+                    <div className="space-y-1">
+                      <label>
+                        {t.room.editPriceLabel}
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={1_000_000}
+                          step={1}
+                          value={editPrice}
+                          onChange={event => setEditPrice(event.target.value)}
+                          disabled={!canEditPrice}
+                          required={canEditPrice}
+                        />
+                      </label>
+                      {!canEditPrice && (
+                        <p className="text-xs text-muted-foreground">{t.room.priceLockedNote}</p>
+                      )}
+                    </div>
+                  )}
+                  <label>
+                    {t.post.condition}
+                    <select
+                      value={editCondition}
+                      onChange={event => setEditCondition(event.target.value as Condition)}
+                    >
+                      {(Object.keys(conditions) as Condition[]).map(key => (
+                        <option key={key} value={key}>{t.conditions[key]}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t.post.description}
+                    <textarea
+                      value={editDescription}
+                      onChange={event => setEditDescription(event.target.value)}
+                      rows={3}
+                      maxLength={1600}
+                      required
+                    />
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button type="submit" disabled={pending}>
+                      {pending ? t.room.savingChanges : t.room.saveChanges}
+                    </Button>
+                    <Button type="button" variant="ghost" disabled={pending} onClick={() => setEditing(false)}>
+                      {t.room.cancel}
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" variant="soft" onClick={startEditing} className="rounded-full px-3.5 text-xs">
+                    <Pencil size={15} strokeWidth={ICON_STROKE} aria-hidden />
+                    {t.room.editListing}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="dangerGhost"
+                    disabled={removing}
+                    onClick={handleRemoveListing}
+                    className="rounded-full px-3 text-xs"
+                  >
+                    <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden />
+                    {removing ? t.room.removingListing : t.room.removeListing}
+                  </Button>
+                </div>
+              )}
+              {notice && <Notice {...notice} />}
+            </div>
+          )}
         </section>
       </div>
     </div>
 
     {room.status !== "LIVE" && <section className="panel space-y-3 p-4">
-      <h2>
-        {room.winner ? (room.status === "RESERVED" ? t.room.youReserved : auction ? t.room.youWon : t.room.purchaseComplete)
-          : room.status === "RESERVED" ? t.room.itemReserved : room.status === "SOLD" ? (auction ? t.room.auctionWon : t.room.itemSold) : t.room.listingClosed}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2>
+          {room.winner ? (room.status === "RESERVED" ? t.room.youReserved : auction ? t.room.youWon : t.room.purchaseComplete)
+            : room.status === "RESERVED" ? t.room.itemReserved : room.status === "SOLD" ? (auction ? t.room.auctionWon : t.room.itemSold) : t.room.listingClosed}
+        </h2>
+        {room.owner && room.status === "ENDED" && (
+          <Button
+            type="button"
+            variant="dangerGhost"
+            disabled={removing}
+            onClick={handleRemoveListing}
+            className="min-h-9 rounded-full px-3 text-xs"
+          >
+            <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden />
+            {removing ? t.room.removingListing : t.room.removeListing}
+          </Button>
+        )}
+      </div>
       {room.winnerName ? <p className="text-sm text-muted-foreground">
         {room.status === "RESERVED" ? t.room.winnerReserved(room.winnerName) : auction ? t.room.winnerWon(room.winnerName) : t.room.winnerBought(room.winnerName)}
       </p>

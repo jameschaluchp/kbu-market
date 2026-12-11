@@ -131,6 +131,17 @@ export interface Messages {
     noBidsYet: string;
     outbidTitle: string;
     outbidBody: (price: string) => string;
+    yourListing: string;
+    editListing: string;
+    removeListing: string;
+    removingListing: string;
+    confirmRemove: (title: string) => string;
+    confirmRemoveWithBids: (title: string, bids: number) => string;
+    saveChanges: string;
+    savingChanges: string;
+    cancel: string;
+    priceLockedNote: string;
+    editPriceLabel: string;
   };
   auth: {
     accountTitle: string;
@@ -428,6 +439,17 @@ export const messages: Record<Locale, Messages> = {
       noBidsYet: "ยังไม่มีผู้เสนอราคา",
       outbidTitle: "มีคนเสนอราคาสูงกว่าคุณ!",
       outbidBody: price => `ราคาประมูลตอนนี้อยู่ที่ ${price}`,
+      yourListing: "รายการของคุณ",
+      editListing: "แก้ไขรายการ / ราคา",
+      removeListing: "ลบรายการ",
+      removingListing: "กำลังลบ…",
+      confirmRemove: title => `ต้องการลบรายการ "${title}" ใช่ไหม?`,
+      confirmRemoveWithBids: (title, n) => `รายการ "${title}" มี ${n} บิดแล้ว ต้องการยกเลิกและลบรายการนี้ใช่ไหม?`,
+      saveChanges: "บันทึกการแก้ไข",
+      savingChanges: "กำลังบันทึก…",
+      cancel: "ยกเลิก",
+      priceLockedNote: "ไม่สามารถเปลี่ยนราคาได้เนื่องจากมีผู้เสนอราคาแล้ว",
+      editPriceLabel: "ราคา (฿)",
     },
     auth: {
       accountTitle: "บัญชี KBU Market",
@@ -730,6 +752,17 @@ export const messages: Record<Locale, Messages> = {
       noBidsYet: "No bids yet.",
       outbidTitle: "You’ve been outbid.",
       outbidBody: price => `The current bid is ${price}.`,
+      yourListing: "Your listing",
+      editListing: "Edit listing / price",
+      removeListing: "Remove listing",
+      removingListing: "Removing…",
+      confirmRemove: title => `Remove "${title}"? This cannot be undone.`,
+      confirmRemoveWithBids: (title, n) => `"${title}" already has ${n} ${n === 1 ? "bid" : "bids"}. Cancel and remove this listing?`,
+      saveChanges: "Save changes",
+      savingChanges: "Saving…",
+      cancel: "Cancel",
+      priceLockedNote: "Price can’t be changed once bids have been placed.",
+      editPriceLabel: "Price (฿)",
     },
     auth: {
       accountTitle: "KBU Market Account",

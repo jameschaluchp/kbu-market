@@ -1,4 +1,4 @@
-import { Prisma, type Item, type User } from "@prisma/client";
+import { Condition, Prisma, type Item, type User } from "@prisma/client";
 import { prisma } from "./db";
 import { baht, dropOffPoints, LATE_BID_EXTENSION_SECONDS } from "./catalog";
 
@@ -197,5 +197,80 @@ export async function sendTradeMessage(itemId: string, viewerId: string, body: u
       select: { id: true },
     });
     return { id: created.id, message: "Message sent." };
+  });
+}
+
+export async function updateOwnListing(itemId: string, viewerId: string, input: unknown) {
+  if (typeof input !== "object" || !input) {
+    throw new MarketError("Provide valid listing fields to update.", 400);
+  }
+  const body = input as Record<string, unknown>;
+  return marketTransaction(async tx => {
+    const item = await tx.item.findUnique({
+      where: { id: itemId },
+      include: { _count: { select: { bids: true } } },
+    });
+    if (!item) throw new MarketError("Listing not found.", 404);
+    if (item.sellerId !== viewerId) throw new MarketError("Only the seller can edit this listing.", 403);
+    if (item.status !== "LIVE") throw new MarketError("Closed or sold listings cannot be edited.", 409);
+
+    const data: Prisma.ItemUpdateInput = {};
+
+    if (body.title !== undefined) {
+      const title = typeof body.title === "string" ? body.title.trim() : "";
+      if (!title || title.length > 90) throw new MarketError("Title must be 1 to 90 characters.", 400);
+      data.title = title;
+    }
+
+    if (body.description !== undefined) {
+      const description = typeof body.description === "string" ? body.description.trim() : "";
+      if (!description || description.length > 1600) {
+        throw new MarketError("Description must be 1 to 1,600 characters.", 400);
+      }
+      data.description = description;
+    }
+
+    if (body.condition !== undefined) {
+      if (typeof body.condition !== "string" || !Object.values(Condition).includes(body.condition as Condition)) {
+        throw new MarketError("Choose a valid item condition.", 400);
+      }
+      data.condition = body.condition as Condition;
+    }
+
+    if (body.price !== undefined && item.saleType !== "PASS_IT_ON") {
+      const price = Number(body.price);
+      if (!Number.isSafeInteger(price) || price < 1 || price > 1_000_000) {
+        throw new MarketError("Enter a whole amount from ฿1 to ฿1,000,000.", 400);
+      }
+      if (price !== item.startPrice) {
+        if (isAuction(item) && item._count.bids > 0) {
+          throw new MarketError("Cannot change the price after bids have been placed.", 409);
+        }
+        data.startPrice = price;
+      }
+    }
+
+    if (!Object.keys(data).length) {
+      return { message: "No changes to save." };
+    }
+
+    await tx.item.update({ where: { id: itemId }, data });
+    return { message: "Listing updated." };
+  });
+}
+
+export async function removeOwnListing(itemId: string, viewerId: string) {
+  return marketTransaction(async tx => {
+    const item = await tx.item.findUnique({
+      where: { id: itemId },
+      select: { id: true, sellerId: true, status: true, photoUrl: true },
+    });
+    if (!item) throw new MarketError("Listing not found.", 404);
+    if (item.sellerId !== viewerId) throw new MarketError("Only the seller can remove this listing.", 403);
+    if (item.status === "SOLD" || item.status === "RESERVED") {
+      throw new MarketError("Sold or reserved listings cannot be removed.", 409);
+    }
+    await tx.item.delete({ where: { id: itemId } });
+    return { id: item.id, photoUrl: item.photoUrl };
   });
 }
