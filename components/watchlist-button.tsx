@@ -73,8 +73,8 @@ export function WatchlistButton({
       title={saved ? "Saved to watchlist" : "Add to watchlist"}
       className={cn(
         showLabel
-          ? "inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          : "grid size-8 place-items-center rounded-full border border-border bg-card/95 text-muted-foreground shadow-xs backdrop-blur-xs transition-colors hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          ? "inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          : "grid size-8 place-items-center rounded-full bg-card/90 text-muted-foreground shadow-xs backdrop-blur-xs transition-colors hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         className,
       )}
     >

@@ -216,15 +216,15 @@ export function RoomView({
             <span>{t.room.conditionLabel}: <strong className="font-medium text-foreground">{t.conditions[room.condition]}</strong></span>
           </p>
         </section>
-        <section className="panel row-start-4 space-y-1 p-3 md:row-start-2">
+        <section className="row-start-4 space-y-1 border-t border-border pt-3 md:row-start-2">
           <p className="text-xs text-muted-foreground">{t.room.seller}</p>
           <div className="flex flex-wrap items-center gap-2">
             <p className="break-words text-sm font-semibold">{room.seller.name}</p>
             {room.seller.role === "PROFESSOR" && <Badge>{t.roles.PROFESSOR}</Badge>}
-            {room.seller.verified && <Badge><BadgeCheck size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> {t.room.kbuVerified}</Badge>}
+            {room.seller.verified && <Badge className="bg-primary/10 text-primary"><BadgeCheck size={15} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> {t.room.kbuVerified}</Badge>}
           </div>
           <p className="inline-flex flex-wrap items-center gap-1 break-words text-sm text-muted-foreground">
-            <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
+            <MapPin size={15} strokeWidth={ICON_STROKE} aria-hidden className="text-muted-foreground" />
             {t.campuses[room.campus]} · {sellerFacultyText}
           </p>
           {room.signedIn && room.seller.lineId && (
@@ -233,7 +233,7 @@ export function RoomView({
             </p>
           )}
         </section>
-        <section aria-label="Price and offers" className="panel row-start-3 space-y-3 p-4">
+        <section aria-label="Price and offers" className="row-start-3 space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5">
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
             <div>
               <p className="text-sm text-muted-foreground">{room.status === "SOLD" ? t.room.finalPrice : auction ? room.bidCount ? t.room.currentBid : t.room.startingBid : t.room.price}</p>
@@ -284,8 +284,8 @@ export function RoomView({
                   </Button>
                 </form>
                 {room.saleType === "FLASH_AUCTION" && <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })}>+฿5</Button>
-                  <Button variant="outline" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })}>+฿10</Button>
+                  <Button variant="soft" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 5 })} className="rounded-full px-4">+฿5</Button>
+                  <Button variant="soft" disabled={pending} onClick={() => submit("/offer", { kind: "quick", increment: 10 })} className="rounded-full px-4">+฿10</Button>
                 </div>}
               </> : <Button className="w-full" disabled={pending} onClick={() => submit("/offer", { kind: room.saleType === "BUY_NOW" ? "buy" : "reserve" })}>
                 {room.saleType === "BUY_NOW" ? (
@@ -335,10 +335,10 @@ export function RoomView({
             </div>
           )}
 
-          <Button type="button" variant="outline" onClick={() => setChatOpen(true)} className="w-full sm:w-auto">
+          <Button type="button" variant="soft" onClick={() => setChatOpen(true)} className="w-full rounded-full sm:w-auto">
             <MessageCircle size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
             {t.room.tradeChatTitle}
-            {room.messages.length > 0 && <span className="text-xs text-muted-foreground">({room.messages.length})</span>}
+            {room.messages.length > 0 && <span className="text-xs">({room.messages.length})</span>}
           </Button>
         </div>
 
@@ -385,7 +385,11 @@ export function RoomView({
                   key={preset}
                   type="button"
                   onClick={() => setPickupTime(preset)}
-                  className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-border/60"
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    pickupTime === preset
+                      ? "bg-primary/15 text-primary"
+                      : "bg-muted text-muted-foreground hover:bg-border/70 hover:text-foreground"
+                  }`}
                 >
                   {preset}
                 </button>
@@ -393,31 +397,31 @@ export function RoomView({
             </div>
           </div>
 
-          <Button type="submit" variant="outline" disabled={pending}>{t.room.saveDropOff}</Button>
+          <Button type="submit" variant="secondary" disabled={pending}>{t.room.saveDropOff}</Button>
           {notice && <Notice {...notice} />}
         </form>
       </div>}
     </section>}
 
-    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <section className="panel min-w-0 space-y-2 p-4">
+    <div className="grid items-start gap-6 border-t border-border pt-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <section className="min-w-0 space-y-2">
         <h2>{t.room.description}</h2>
-        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{room.description}</p>
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">{room.description}</p>
       </section>
-      <section className="panel min-w-0 space-y-2 p-4">
+      <section className="min-w-0 space-y-2">
         <h2>{t.room.itemSpecifics}</h2>
         <table className="w-full text-left text-sm">
           <tbody className="divide-y divide-border">
             {specs.map(([label, value]) => <tr key={label}>
-              <th scope="row" className="w-2/5 py-2 pr-3 font-normal text-muted-foreground">{label}</th>
-              <td className="break-words py-2">{value}</td>
+              <th scope="row" className="w-2/5 py-2.5 pr-3 font-normal text-muted-foreground">{label}</th>
+              <td className="break-words py-2.5 font-medium">{value}</td>
             </tr>)}
           </tbody>
         </table>
       </section>
     </div>
 
-    {auction && <section id="bid-activity" className="panel space-y-2 p-4">
+    {auction && <section id="bid-activity" className="space-y-2 border-t border-border pt-6">
       <h2>{t.room.bidActivity}</h2>
       {room.bids.length ? <ol className="max-h-72 divide-y divide-border overflow-auto">
         {room.bids.map((entry, index) => <li key={entry.id} className="flex items-center justify-between gap-2 py-2 text-sm">

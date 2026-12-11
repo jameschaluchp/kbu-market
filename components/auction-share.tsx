@@ -34,8 +34,8 @@ export function AuctionShare({ url, locale = "th" }: { url: string; locale?: Loc
   const viewSize = size + quietZone * 2;
   const pixels = viewSize * 4;
   return <details className="group relative">
-    <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground marker:hidden hover:bg-secondary">
-      <QrCode size={17} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> {t.room.scanToBid}
+    <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-semibold text-primary marker:hidden transition-colors hover:bg-primary/18">
+      <QrCode size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" /> {t.room.scanToBid}
     </summary>
     <div className="panel fixed inset-x-4 top-20 z-40 mx-auto w-fit max-w-[calc(100vw-2rem)] space-y-2 p-3 shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mx-0 sm:mt-2 sm:w-max sm:max-w-[85vw] sm:shadow-sm">
       <p className="text-center text-xs font-bold text-muted-foreground">{t.room.scanPrompt}</p>

@@ -27,9 +27,9 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="ghost"
       onClick={handleShare}
-      className="min-h-10 gap-1.5 px-3 text-sm font-medium"
+      className="min-h-9 gap-1.5 rounded-full px-2.5 text-sm font-medium text-foreground"
       aria-label={copied ? "Link copied" : `Share ${title}`}
     >
       {copied ? (

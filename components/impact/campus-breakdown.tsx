@@ -39,20 +39,18 @@ export function ImpactBreakdown({
   const fundPercent = Math.round(COMMUNITY_FUND_RATE * 100);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-      <section className="panel space-y-5 p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-lg sm:text-xl">
-            <MapPin size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-            {t.impact.reuseByCampus}
-          </h2>
-        </div>
+    <div className="grid gap-8 border-t border-border pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <section className="space-y-5">
+        <h2 className="flex items-center gap-2 text-lg">
+          <MapPin size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+          {t.impact.reuseByCampus}
+        </h2>
 
         <div className="space-y-4">
           {campusStats.map(stat => {
             const share = totalItems > 0 ? Math.round((stat.items / totalItems) * 100) : 0;
             return (
-              <div key={stat.campus} className="space-y-2 rounded-md bg-muted/65 p-4">
+              <div key={stat.campus} className="space-y-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold text-foreground">{t.campuses[stat.campus]}</p>
                   <p className="text-sm font-semibold text-foreground tabular-nums">
@@ -60,13 +58,13 @@ export function ImpactBreakdown({
                     <span className="text-xs font-medium text-muted-foreground">({share}%)</span>
                   </p>
                 </div>
-                <div className="h-2.5 overflow-hidden rounded-sm bg-border/80">
+                <div className="h-2 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-sm bg-primary transition-all"
+                    className="h-full rounded-full bg-primary transition-all"
                     style={{ width: `${share}%` }}
                   />
                 </div>
-                <p className="text-xs font-medium text-muted-foreground tabular-nums">
+                <p className="text-xs text-muted-foreground tabular-nums">
                   {t.impact.wasteSavedLabel(decimal.format(stat.wasteKg))}
                 </p>
               </div>
@@ -74,7 +72,7 @@ export function ImpactBreakdown({
           })}
         </div>
 
-        <div className="rounded-md border border-border bg-secondary/45 p-4 text-xs leading-relaxed text-secondary-foreground">
+        <div className="rounded-xl bg-[#fff7f2] p-4 text-xs leading-relaxed text-[#7c3413]">
           <p className="flex items-center gap-1.5 font-semibold text-foreground">
             <Wallet size={16} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
             {t.impact.aboutFundTitle(fundPercent)}
@@ -85,14 +83,12 @@ export function ImpactBreakdown({
         </div>
       </section>
 
-      <section className="panel space-y-4 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg sm:text-xl">{t.impact.categoryBreakdown}</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {t.impact.categoryBreakdownSubtitle}
-            </p>
-          </div>
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-lg">{t.impact.categoryBreakdown}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {t.impact.categoryBreakdownSubtitle}
+          </p>
         </div>
 
         <div className="overflow-x-auto">

@@ -100,8 +100,8 @@ function FeedCard({ item, now, eager, signedIn }: { item: FeedItem; now: number;
       </p>
       {flash && !item.own && signedIn && timeLeft !== null && timeLeft > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
-          <Button disabled={pending} onClick={() => bid(5)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus ฿5 on " + item.title}>+฿5</Button>
-          <Button disabled={pending} onClick={() => bid(10)} variant="outline" className="min-h-8 px-2 text-xs" aria-label={"Bid plus ฿10 on " + item.title}>+฿10</Button>
+          <Button disabled={pending} onClick={() => bid(5)} variant="soft" className="min-h-8 rounded-full px-3 text-xs" aria-label={"Bid plus ฿5 on " + item.title}>+฿5</Button>
+          <Button disabled={pending} onClick={() => bid(10)} variant="soft" className="min-h-8 rounded-full px-3 text-xs" aria-label={"Bid plus ฿10 on " + item.title}>+฿10</Button>
         </div>
       )}
       {notice && <p role="status" className={"text-xs " + (notice.error ? "text-destructive" : "text-foreground")}>{notice.text}</p>}

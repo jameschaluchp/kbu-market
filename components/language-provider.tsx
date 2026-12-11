@@ -96,7 +96,7 @@ export function LanguageSwitcher() {
         aria-label={t.nav.languageLabel}
         value={locale}
         onChange={event => setLocale(normalizeLocale(event.target.value))}
-        className="min-h-8 w-auto cursor-pointer rounded-md border border-border bg-card py-1 pr-2 pl-7 text-xs font-semibold text-foreground hover:bg-secondary"
+        className="min-h-8 w-auto cursor-pointer rounded-full border-0 bg-transparent py-1 pr-2 pl-7 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <option value="th">ไทย</option>
         <option value="en">EN</option>

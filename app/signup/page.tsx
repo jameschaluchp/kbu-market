@@ -51,8 +51,8 @@ export default async function Signup({
       </section>
 
       {demoEnabled && (
-        <section className="panel h-fit space-y-3 p-5">
-          <Badge>{t.auth.demoBadge}</Badge>
+        <section className="h-fit space-y-4 rounded-2xl bg-[#fff7f2] p-5">
+          <Badge className="bg-white/90 text-[#7c3413]">{t.auth.demoBadge}</Badge>
           <h2>{t.auth.quickDemoTitle}</h2>
           <form method="post" action="/api/session">
             <input type="hidden" name="returnTo" value={returnTo} />
@@ -63,16 +63,16 @@ export default async function Signup({
             </Button>
           </form>
           {!!demos.length && (
-            <div className="space-y-2 border-t border-border pt-3">
+            <div className="space-y-1.5 border-t border-primary/15 pt-3">
               <p className="text-xs text-muted-foreground">{t.auth.orPreset}</p>
               {demos.map(demo => (
                 <form key={demo.id} method="post" action="/api/session">
                   <input type="hidden" name="returnTo" value={returnTo} />
                   <input type="hidden" name="demoId" value={demo.id} />
-                  <Button variant="outline" type="submit" className="w-full justify-between">
+                  <Button variant="ghost" type="submit" className="w-full justify-between bg-white/75 text-foreground hover:bg-white">
                     <span>{demo.name}</span>
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin size={16} strokeWidth={ICON_STROKE} aria-hidden />
+                      <MapPin size={15} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
                       {t.campuses[demo.campus]}
                     </span>
                   </Button>

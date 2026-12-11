@@ -85,12 +85,14 @@ export default async function Impact() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
-        <div className="space-y-1.5">
+      <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-4">
+        <div className="space-y-1">
           <h1>{t.impact.title}</h1>
           <p className="text-sm text-muted-foreground">{t.impact.liveListingsSummary(liveCount)}</p>
         </div>
-        <Link href="/" className={buttonVariants({ variant: "outline" })}>{t.impact.browseListings}</Link>
+        <Link href="/" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary hover:underline">
+          {t.impact.browseListings} →
+        </Link>
       </header>
 
       <DemoBanner locale={locale} message={t.impact.demoMessage} />

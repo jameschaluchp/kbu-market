@@ -160,7 +160,7 @@ export function AdminPanel({
 
       <section aria-label={t.admin.title} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {metricCards.map(({ label, value, Icon, accent }) => (
-          <article key={label} className="panel grid content-start gap-1.5 p-3.5 sm:p-4">
+          <article key={label} className={`grid content-start gap-1.5 rounded-2xl p-4 ${accent ? "bg-[#fff7f2]" : "bg-muted/65"}`}>
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</h2>
               <Icon size={17} strokeWidth={ICON_STROKE} aria-hidden className={accent ? "shrink-0 text-primary" : "shrink-0 text-muted-foreground"} />
@@ -170,29 +170,27 @@ export function AdminPanel({
         ))}
       </section>
 
-      <section aria-labelledby="admin-users-heading" className="panel overflow-hidden">
-        <div className="flex items-center justify-between gap-2 border-b border-border p-4 sm:p-5">
-          <h2 id="admin-users-heading" className="flex items-center gap-2">
-            <Users size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-            {t.admin.users} ({users.length})
-          </h2>
-        </div>
+      <section aria-labelledby="admin-users-heading" className="space-y-2 border-t border-border pt-6">
+        <h2 id="admin-users-heading" className="flex items-center gap-2">
+          <Users size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+          {t.admin.users} ({users.length})
+        </h2>
         <ul className="divide-y divide-border">
           {users.map(user => {
             const busy = busyId === `verify:${user.id}`;
             return (
-              <li key={user.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <li key={user.id} className="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <p className="break-words text-sm font-semibold">{user.name}</p>
                     <Badge>{t.roles[user.role]}</Badge>
                     {user.verified && (
-                      <Badge>
+                      <Badge className="bg-primary/10 text-primary">
                         <BadgeCheck size={14} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
                         {t.admin.verified}
                       </Badge>
                     )}
-                    {user.isDemo && <Badge>{t.admin.demo}</Badge>}
+                    {user.isDemo && <Badge className="text-muted-foreground">{t.admin.demo}</Badge>}
                   </div>
                   <p className="break-all text-xs text-muted-foreground">
                     {[user.email, user.studentId ? `ID ${user.studentId}` : null, facultyLabel(user.faculty, locale), t.campuses[user.campus]]
@@ -206,10 +204,10 @@ export function AdminPanel({
                 <div className="shrink-0">
                   <Button
                     type="button"
-                    variant={user.verified ? "outline" : "default"}
+                    variant={user.verified ? "ghost" : "soft"}
                     disabled={busy}
                     onClick={() => toggleVerify(user.id)}
-                    className="min-h-9 w-full px-3 text-xs sm:w-auto"
+                    className="min-h-9 rounded-full px-3.5 text-xs"
                   >
                     {busy ? t.admin.saving : user.verified ? t.admin.unverify : t.admin.verify}
                   </Button>
@@ -220,13 +218,11 @@ export function AdminPanel({
         </ul>
       </section>
 
-      <section aria-labelledby="admin-listings-heading" className="panel overflow-hidden">
-        <div className="flex items-center justify-between gap-2 border-b border-border p-4 sm:p-5">
-          <h2 id="admin-listings-heading" className="flex items-center gap-2">
-            <Package size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
-            {t.admin.listings} ({listings.length})
-          </h2>
-        </div>
+      <section aria-labelledby="admin-listings-heading" className="space-y-2 border-t border-border pt-6">
+        <h2 id="admin-listings-heading" className="flex items-center gap-2">
+          <Package size={18} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
+          {t.admin.listings} ({listings.length})
+        </h2>
         <ul className="divide-y divide-border">
           {listings.map(item => {
             const isAuction = item.saleType === "AUCTION" || item.saleType === "FLASH_AUCTION";
@@ -234,10 +230,10 @@ export function AdminPanel({
             const ending = busyId === `end:${item.id}`;
             const removing = busyId === `remove:${item.id}`;
             return (
-              <li key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <li key={item.id} className="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link href={`/items/${item.id}`} className="break-words text-sm font-semibold hover:underline">
+                    <Link href={`/items/${item.id}`} className="break-words text-sm font-semibold hover:text-primary hover:underline">
                       {item.title}
                     </Link>
                     <Badge>{t.statuses[item.status]}</Badge>
@@ -253,14 +249,14 @@ export function AdminPanel({
                     <span>· {t.campuses[item.campus]}</span>
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2 sm:shrink-0">
+                <div className="flex flex-wrap gap-1.5 sm:shrink-0">
                   {canEnd && (
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="soft"
                       disabled={ending || removing}
                       onClick={() => endAuction(item.id)}
-                      className="min-h-9 flex-1 px-3 text-xs sm:flex-none"
+                      className="min-h-9 rounded-full px-3 text-xs"
                     >
                       <Gavel size={15} strokeWidth={ICON_STROKE} aria-hidden className="text-primary" />
                       {ending ? t.admin.ending : t.admin.endAuctionNow}
@@ -268,10 +264,10 @@ export function AdminPanel({
                   )}
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="dangerGhost"
                     disabled={ending || removing}
                     onClick={() => removeListing(item.id, item.title)}
-                    className="min-h-9 flex-1 px-3 text-xs text-destructive hover:bg-destructive/10 sm:flex-none"
+                    className="min-h-9 rounded-full px-3 text-xs"
                   >
                     <Trash2 size={15} strokeWidth={ICON_STROKE} aria-hidden />
                     {removing ? t.admin.removing : t.admin.remove}
